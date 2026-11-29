@@ -1,6 +1,6 @@
 package com.solr98.beyondintegration.network;
 
-import com.solr98.beyondintegration.feature.crafting.TaczCraftManager;
+import com.solr98.beyondintegration.modules.tacz.feature.crafting.TaczCraftManager;
 import com.wintercogs.beyonddimensions.api.dimensionnet.DimensionsNet;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -58,6 +58,7 @@ public class TaczCraftPacket {
 
     /** 服务端处理：校验主网络存在后交由 TaczCraftManager 执行合成 */
     public static void handle(TaczCraftPacket msg, Supplier<NetworkEvent.Context> ctx) {
+        if (!net.minecraftforge.fml.ModList.get().isLoaded("tacz")) return;
         ctx.get().enqueueWork(() -> {
             ServerPlayer player = ctx.get().getSender();
             if (player == null) return;

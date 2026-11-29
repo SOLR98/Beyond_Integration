@@ -95,10 +95,15 @@ public class MixinPlugin implements IMixinConfigPlugin {
         if (targetClassName.startsWith("com.mafuyu404.taczaddon.")) {
             // taczaddon 自 1.1.8.1 起大幅重构；接受 1.1.8.1 起的所有版本
             // （1.1.8.1 / 1.1.8.1-hotfix* / 1.1.8.2 等），旧版 1.1.8 不注入
-            return modList.isLoaded("taczaddon")
-                    && modList.getModContainerById("taczaddon")
+            if (!modList.isLoaded("taczaddon")) return false;
+            if (!modList.getModContainerById("taczaddon")
                     .map(c -> isTaczAddonCompatible(c.getModInfo().getVersion().toString()))
-                    .orElse(false);
+                    .orElse(false)) return false;
+            // 合成桥：旧移植 requestCraft / 1.2.0 的 request，按目标类实际方法二选一
+            String simple = mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1);
+            if ("TaczaddonCraftBridgeMixin".equals(simple)) return hasMethod(targetClassName, "requestCraft");
+            if ("TaczaddonCraftBridgeMixinNew".equals(simple)) return hasMethod(targetClassName, "request");
+            return true;
         }
         if (targetClassName.startsWith("io.redspace.ironsspellbooks.")) {
             return modList.isLoaded("irons_spellbooks");
@@ -208,6 +213,25 @@ public class MixinPlugin implements IMixinConfigPlugin {
         } catch (Throwable ignored) {
             return false;
         }
+    }
+
+    /** 目标类是否含指定方法（不触发类加载，用于 taczaddon 新旧合成桥二选一）。 */
+    private static boolean hasMethod(String className, String methodName) {
+        String path = className.replace('.', '/') + ".class";
+        try (var in = MixinPlugin.class.getClassLoader().getResourceAsStream(path)) {
+            if (in != null) {
+                ClassNode node = new ClassNode();
+                new org.objectweb.asm.ClassReader(in).accept(node,
+                        org.objectweb.asm.ClassReader.SKIP_CODE
+                                | org.objectweb.asm.ClassReader.SKIP_DEBUG
+                                | org.objectweb.asm.ClassReader.SKIP_FRAMES);
+                for (var m : node.methods) {
+                    if (methodName.equals(m.name)) return true;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
     }
 
     /**

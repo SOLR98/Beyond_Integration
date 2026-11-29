@@ -8,6 +8,7 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 
 /**
@@ -42,22 +43,40 @@ public class EnchantMergeStatePacket {
             buf.writeVarInt(c.enchId());
             buf.writeVarInt(c.current());
             buf.writeVarInt(c.max());
-            buf.writeVarInt((int) Math.min(c.books(), Integer.MAX_VALUE));
-            buf.writeVarInt((int) Math.min(c.cost(), Integer.MAX_VALUE));
+            buf.writeVarLong(c.books());
+            buf.writeVarLong(c.cost());
             buf.writeBoolean(c.assume());
+            buf.writeVarInt(c.byLevel().size());
+            for (Map.Entry<Integer, Integer> e : c.byLevel().entrySet()) {
+                buf.writeVarInt(e.getKey());
+                buf.writeVarInt(e.getValue());
+            }
+            buf.writeBoolean(c.available());
         }
-        buf.writeVarInt((int) Math.min(msg.xp, Integer.MAX_VALUE));
+        buf.writeVarLong(msg.xp);
     }
 
     public static EnchantMergeStatePacket decode(FriendlyByteBuf buf) {
         int n = buf.readVarInt();
         List<EnchantMergeService.Candidate> list = new ArrayList<>(Math.max(0, n));
         for (int i = 0; i < n; i++) {
+            int enchId = buf.readVarInt();
+            int current = buf.readVarInt();
+            int max = buf.readVarInt();
+            long books = buf.readVarLong();
+            long cost = buf.readVarLong();
+            boolean assume = buf.readBoolean();
+            int levels = buf.readVarInt();
+            java.util.Map<Integer, Integer> byLevel = new java.util.HashMap<>(Math.max(0, levels));
+            for (int j = 0; j < levels; j++) {
+                byLevel.put(buf.readVarInt(), buf.readVarInt());
+            }
+            boolean available = buf.readBoolean();
             list.add(new EnchantMergeService.Candidate(
-                    buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
-                    buf.readVarInt(), buf.readVarInt(), buf.readBoolean()));
+                    enchId, current, max, books, cost, assume,
+                    java.util.Map.copyOf(byLevel), available));
         }
-        long xp = buf.readVarInt();
+        long xp = buf.readVarLong();
         return new EnchantMergeStatePacket(list, xp);
     }
 

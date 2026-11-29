@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import dev.compixel.host.gameState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -45,7 +46,7 @@ import net.minecraft.network.chat.Component
  * 「排版与布局」预览页（开发环境）：把 BD 的排版组件与修饰符各展示一份，
  * 便于调工作台页时对照间距、分组、面板与交互效果。
  */
-object LayoutGalleryPage : BdPage<DimensionsNetMenu, Unit, Unit> {
+object LayoutGalleryPage : BdPage<DimensionsNetMenu> {
 
     private const val PAGE_WIDTH = SLOT_WINDOW_WIDTH - SIDE_RAIL_WIDTH
 
@@ -68,10 +69,11 @@ object LayoutGalleryPage : BdPage<DimensionsNetMenu, Unit, Unit> {
     override fun size(context: BdPageContext<DimensionsNetMenu>): BdPageSize =
         BdPageSize.Content(maxWidth = PAGE_WIDTH)
 
-    override fun snapshot(context: BdPageContext<DimensionsNetMenu>) {}
+    fun readState(context: BdPageContext<DimensionsNetMenu>) {}
 
     @Composable
-    override fun ColumnScope.Content(state: Unit, scope: BdPageScope<Unit>) {
+    override fun ColumnScope.Content(context: BdPageContext<DimensionsNetMenu>, scope: BdPageScope) {
+        gameState { readState(context) }
         val colors = Bd.colors
         var toggle by remember { mutableStateOf(true) }
         var slider by remember { mutableStateOf(35f) }

@@ -158,10 +158,10 @@ configurations.all {
     if (name == 'compileClasspath' || name == 'annotationProcessor' || name.startsWith('kotlin')) {
         return
     }
-    exclude group: 'org.jetbrains', module: 'annotations'
+    // exclude group: 'org.jetbrains', module: 'annotations'  // BD 0.8.11 + CompixelUI 0.2.0 编译期需要注解
 }
 
-def bdDir = file("../NEW_BD/BeyondDimensions-1.20.1-ui-port")
+def bdDir = file("../NEW_BD/BeyondDimensions-1.20.1")
 def bdPropsFile = new File(bdDir, "gradle.properties")
 def bdProps = new Properties()
 if (bdPropsFile.exists()) {
@@ -220,6 +220,8 @@ tasks.register("buildLocalTaczAddon", Exec) {
 tasks.named("compileJava", JavaCompile) { dependsOn "buildLocalTaczAddon" }
 
 repositories {
+    // 本地 maven（CompixelUI 0.2.0 发布产物）
+    mavenLocal()
     // 本地 Beyond Dimensions 构建产物（buildLocalBD 的输出目录）
     flatDir {
         dir bdJarDir
@@ -297,12 +299,15 @@ dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
     // CompixelUI 编译期 API（BD 菜单实现 SyncedMenu，引用 BD 菜单即需要）
-    compileOnly "dev.compixel:compixel-forge-1.20.1-with-kotlin:${bdProps.getProperty('compixel_version', '0.1.15')}"
+    compileOnly "dev.compixel:compixel-forge-1.20.1:${bdProps.getProperty('compixel_version', '0.2.0')}"
     // 编译期注解（运行期被排除，见上方 configurations 排除项）
     compileOnly "org.jetbrains:annotations:24.0.1"
     // 运行时用 CF 版 CompixelUI：其 jarJar 带 dev.compixel.runtime（Kotlin 运行时），
     // 与 SBW 需要的 Kotlin for Forge 同处一类路径；不要再换成 maven 标准版。
-    implementation fg.deobf("curse.maven:compixel-1715758:9330608")
+    // 运行期用 fg.deobf 已生成的 dev 映射 jar（ForgeGradle 的 deobf 缓存里拿出来的），
+    // 绕过 runtimeClasspathCopy 不识别 deobf 仓库的问题；Compose/Kotlin 由 runtime bundle 提供。
+    runtimeOnly files("libs/compixel-forge-1.20.1-0.2.0-mapped.jar")
+    runtimeOnly "dev.compixel:compixel-runtime-standard:1.3.0"
     // 必须依赖 - BeyondDimensions：改用 NEW_BD 本地源码编译版（见上方 buildLocalBD）
     implementation fg.deobf("${bdGroup}:${bdArtifact}:${bdVersion}")
     // 旧分支使用的 BD 发布版

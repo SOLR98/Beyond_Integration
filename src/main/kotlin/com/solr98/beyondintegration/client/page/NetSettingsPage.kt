@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import dev.compixel.host.gameState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -13,7 +15,7 @@ import com.solr98.beyondintegration.client.ClientMenuNet
 import com.solr98.beyondintegration.client.EnergyChargeState
 import com.solr98.beyondintegration.client.EnchantSeparationState
 import com.solr98.beyondintegration.client.PotionCharmState
-import com.solr98.beyondintegration.feature.charm.PotionCharmMode
+import com.solr98.beyondintegration.modules.apoth.PotionCharmMode
 import com.solr98.beyondintegration.network.CyclePotionCharmModePacket
 import com.solr98.beyondintegration.network.PacketHandler
 import com.solr98.beyondintegration.network.RequestEnergyChargePacket
@@ -62,7 +64,7 @@ data class NetSettingsState(
  * 打开页面时用三个 Request 包向服务端要一次权威值。
  * <p>未同步主网络（服务端未开 <code>bd_tweaks.primary_net_sync</code>）时页面只显示提示。
  */
-object NetSettingsPage : BdPage<DimensionsNetMenu, NetSettingsState, Unit> {
+object NetSettingsPage : BdPage<DimensionsNetMenu> {
 
     private const val PAGE_WIDTH = SLOT_WINDOW_WIDTH - SIDE_RAIL_WIDTH
 
@@ -85,7 +87,7 @@ object NetSettingsPage : BdPage<DimensionsNetMenu, NetSettingsState, Unit> {
     override fun size(context: BdPageContext<DimensionsNetMenu>): BdPageSize =
         BdPageSize.Content(maxWidth = PAGE_WIDTH)
 
-    override fun snapshot(context: BdPageContext<DimensionsNetMenu>): NetSettingsState {
+    fun readState(context: BdPageContext<DimensionsNetMenu>): NetSettingsState {
         // 优先用当前打开的存储/终端界面所连的网络；菜单未同步时回退主网络镜像
         var netId = context.menu.networkId()
         if (netId == DimensionsNet.NO_PRIMARY_NET_ID) netId = ClientMenuNet.netId()
@@ -102,7 +104,8 @@ object NetSettingsPage : BdPage<DimensionsNetMenu, NetSettingsState, Unit> {
     }
 
     @Composable
-    override fun ColumnScope.Content(state: NetSettingsState, scope: BdPageScope<Unit>) {
+    override fun ColumnScope.Content(context: BdPageContext<DimensionsNetMenu>, scope: BdPageScope) {
+        val state by gameState { readState(context) }
         // 每次切到本页都向服务端要一次权威值（key 用 shown：首次组合时页面可能未显示）
         LaunchedEffect(scope.shown) {
             if (scope.shown) requestCurrent()

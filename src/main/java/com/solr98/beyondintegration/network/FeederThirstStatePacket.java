@@ -1,6 +1,6 @@
 package com.solr98.beyondintegration.network;
 
-import com.solr98.beyondintegration.feature.feeder.FeederThirstSettings;
+import com.solr98.beyondintegration.modules.thirst.FeederThirstSettings;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -55,7 +55,7 @@ public class FeederThirstStatePacket {
     public static void handle(FeederThirstStatePacket msg, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> {
             if (ctx.get().getDirection().getReceptionSide().isClient()) {
-                com.solr98.beyondintegration.client.FeederThirstClientState
+                com.solr98.beyondintegration.modules.thirst.FeederThirstClientState
                         .set(msg.thirst, msg.quenched, msg.food, msg.saturation);
             }
         });

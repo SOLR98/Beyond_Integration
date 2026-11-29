@@ -1,5 +1,9 @@
 package com.solr98.beyondintegration.feature.enchant;
 
+import com.solr98.beyondintegration.modules.apoth.ApothShelfScanner;
+
+import com.solr98.beyondintegration.modules.apoth.ApothEnchantTableMenu;
+
 import com.wintercogs.beyonddimensions.api.menu.widget.ClearableWidget;
 import com.wintercogs.beyonddimensions.api.menu.widget.MenuWidget;
 import com.wintercogs.beyonddimensions.api.menu.workbench.PlayerWorkbenches;

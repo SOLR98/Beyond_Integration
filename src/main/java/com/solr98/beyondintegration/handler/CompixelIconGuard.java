@@ -1,6 +1,6 @@
 package com.solr98.beyondintegration.handler;
 
-import com.solr98.beyondintegration.core.log.BiLog;
+import com.solr98.beyondintegration.core.util.BiLog;
 import com.mojang.logging.LogUtils;
 import dev.compixel.forge.item.ItemIcon;
 import net.minecraft.core.registries.BuiltInRegistries;

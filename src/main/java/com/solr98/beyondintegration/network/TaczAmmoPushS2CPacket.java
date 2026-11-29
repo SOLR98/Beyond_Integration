@@ -1,6 +1,6 @@
 package com.solr98.beyondintegration.network;
 
-import com.solr98.beyondintegration.client.TaczAmmoCache;
+import com.solr98.beyondintegration.modules.tacz.client.TaczAmmoCache;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.network.NetworkEvent;
 
@@ -63,6 +63,7 @@ public class TaczAmmoPushS2CPacket {
 
     /** 客户端处理：将更新合并进 TaczAmmoCache */
     public static void handle(TaczAmmoPushS2CPacket msg, Supplier<NetworkEvent.Context> ctx) {
+        if (!net.minecraftforge.fml.ModList.get().isLoaded("tacz")) return;
         ctx.get().enqueueWork(() -> {
             if (ctx.get().getDirection().getReceptionSide().isClient()) {
                 TaczAmmoCache.update(msg.netId, msg.netName, msg.updates, msg.partial);

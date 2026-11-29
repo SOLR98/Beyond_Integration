@@ -50,21 +50,12 @@ public class CommandLang
                 CommandConfig.Language.EN_US, "No networks found.",
                 CommandConfig.Language.ZH_CN, "未找到网络。");
 
-        register("network.info.title",
-                CommandConfig.Language.EN_US, "======= Network Info (ID: %s) =======",
-                CommandConfig.Language.ZH_CN, "======= 网络信息 (ID: %s) =======");
 
         register("network.info.unknown",
                 CommandConfig.Language.EN_US, "Unknown",
                 CommandConfig.Language.ZH_CN, "未知");
 
-        register("network.info.status.active",
-                CommandConfig.Language.EN_US, "Active",
-                CommandConfig.Language.ZH_CN, "活跃");
 
-        register("network.info.status.deleted",
-                CommandConfig.Language.EN_US, "Deleted",
-                CommandConfig.Language.ZH_CN, "已删除");
 
         register("network.info.players",
                 CommandConfig.Language.EN_US, "Players",
@@ -378,9 +369,6 @@ public class CommandLang
                 CommandConfig.Language.EN_US, "No valid networks found to add player to",
                 CommandConfig.Language.ZH_CN, "未找到有效的网络来添加玩家");
 
-        register("network.batchAddPlayer.no_networks",
-                CommandConfig.Language.EN_US, "No networks specified",
-                CommandConfig.Language.ZH_CN, "未指定网络");
 
         register("network.batchRemove.failed",
                 CommandConfig.Language.EN_US, "Failed to remove players: %s",
@@ -1080,6 +1068,35 @@ public class CommandLang
         register("error.cannot_remove_owner",
                 CommandConfig.Language.EN_US, "Cannot remove network owner",
                 CommandConfig.Language.ZH_CN, "不能移除网络所有者");
+
+        // 网络容量命令（单键上限 = slotCapacity，槽位上限 = slotMaxSize）
+        register("network.capacity.get",
+                CommandConfig.Language.EN_US, "Network %s: key limit %s, slot limit %s, used slots %s",
+                CommandConfig.Language.ZH_CN, "网络 %s：单键上限 %s，槽位上限 %s，已用槽位 %s");
+
+        register("network.capacity.set.success",
+                CommandConfig.Language.EN_US, "Network %s updated: key limit %s, slot limit %s",
+                CommandConfig.Language.ZH_CN, "网络 %s 已设置：单键上限 %s，槽位上限 %s");
+
+        register("network.capacity.key.success",
+                CommandConfig.Language.EN_US, "Network %s key limit: %s → %s",
+                CommandConfig.Language.ZH_CN, "网络 %s 单键上限：%s → %s");
+
+        register("network.capacity.slots.success",
+                CommandConfig.Language.EN_US, "Network %s slot limit: %s → %s",
+                CommandConfig.Language.ZH_CN, "网络 %s 槽位上限：%s → %s");
+
+        register("network.capacity.error.key_min",
+                CommandConfig.Language.EN_US, "Key limit must be at least 1",
+                CommandConfig.Language.ZH_CN, "单键上限不能小于 1");
+
+        register("network.capacity.error.slots_min",
+                CommandConfig.Language.EN_US, "Slot limit must be at least 1",
+                CommandConfig.Language.ZH_CN, "槽位上限不能小于 1");
+
+        register("network.capacity.error.slots_below_used",
+                CommandConfig.Language.EN_US, "Slot limit cannot be lower than used slots (%s)",
+                CommandConfig.Language.ZH_CN, "槽位上限不能小于当前已用槽位数（已用 %s）");
 
     }
 

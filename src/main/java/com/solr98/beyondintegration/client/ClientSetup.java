@@ -1,5 +1,11 @@
 package com.solr98.beyondintegration.client;
 
+import com.solr98.beyondintegration.modules.tacz.client.TaczAmmoCache;
+
+import com.solr98.beyondintegration.modules.tacz.client.NetAttachmentRefreshTicker;
+
+import com.solr98.beyondintegration.modules.tacz.client.NetAttachmentCache;
+
 import com.solr98.beyondintegration.BeyondIntegration;
 import com.solr98.beyondintegration.client.hud.NetManaHudOverlay;
 import net.minecraftforge.api.distmarker.Dist;
@@ -40,19 +46,36 @@ public class ClientSetup {
                         if (ModList.get().isLoaded("tacz")) TaczAmmoCache.clear();
                     });
             // 存储界面工作台 UI：网络附魔台（神化）
-            com.wintercogs.beyonddimensions.api.ui.storage.StorageWorkbenches.register(
-                    com.solr98.beyondintegration.feature.enchant.ApothEnchantTableWidget.ID,
-                    com.solr98.beyondintegration.client.page.ApothEnchantTableWorkbench.INSTANCE);
+            // 神化附魔台 UI：仅 Apotheosis 加载时注册（引用 apoth 类）
+            if (ModList.get().isLoaded("apotheosis")) {
+                com.wintercogs.beyonddimensions.api.ui.storage.StorageWorkbenches.register(
+                        com.solr98.beyondintegration.feature.enchant.ApothEnchantTableWidget.ID,
+                        com.solr98.beyondintegration.client.page.ApothEnchantTableWorkbench.INSTANCE);
+            }
             // 存储界面工作台 UI：网络附魔台（菜单侧类型在 BeyondIntegration.commonSetup 注册）
             com.wintercogs.beyonddimensions.api.ui.storage.StorageWorkbenches.register(
                     com.solr98.beyondintegration.feature.enchant.EnchantTableWidget.ID,
                     com.solr98.beyondintegration.client.page.EnchantTableWorkbench.INSTANCE);
+            // 存储界面右侧扩展面板：附魔合并（BD 0.8.11 的 StorageSidePanel；入口在 EnchantMergePage）
+            com.wintercogs.beyonddimensions.api.ui.storage.StorageSidePanels.register(
+                    com.solr98.beyondintegration.client.page.EnchantMergeSidePanel.ID,
+                    com.solr98.beyondintegration.client.page.EnchantMergeSidePanel.INSTANCE);
+            // 附魔合并部件在下拉框里的占位界面（装备槽由 EnchantMergeWidget 提供）
+            com.wintercogs.beyonddimensions.api.ui.storage.StorageWorkbenches.register(
+                    com.solr98.beyondintegration.feature.enchant.EnchantMergeWidget.ID,
+                    com.solr98.beyondintegration.client.page.EnchantMergeWorkbenchUi.INSTANCE);
             // 网络通道过滤界面（BD 0.8.3 未提供，BI 自带）
             net.minecraft.client.gui.screens.MenuScreens.register(
                     com.solr98.beyondintegration.init.ModMenus.NET_PATHWAY_FILTER.get(),
                     com.solr98.beyondintegration.client.gui.NetPathwayFilterScreen::new);
-            // JEI 点击取物（Shift+左/右键从主网络取物；未装 JEI 时内部直接返回）
-            JeiExtractInputHandler.register();
+            // JEI 点击取物（Shift+左/右键从主网络取物）；类体引用 mezz.jei.*，未装 JEI 时不能加载
+            if (ModList.get().isLoaded("jei")) {
+                com.solr98.beyondintegration.modules.jei.client.JeiExtractInputHandler.register();
+            }
+            // 网络配件列刷新：仅 tacz 加载时注册（类体引用 tacz API，避免无 tacz 时自动订阅者加载崩溃）
+            if (ModList.get().isLoaded("tacz")) {
+                MinecraftForge.EVENT_BUS.register(NetAttachmentRefreshTicker.class);
+            }
             // BD 界面页注入：网络喂食器口渴设置（BD 0.8 界面无此项，BI 以页签形式并列注入）
             registerBdPages();
             // 打开喂食器界面时向服务端要一次权威设置
@@ -60,7 +83,7 @@ public class ClientSetup {
                     (net.minecraftforge.client.event.ScreenEvent.Init.Post e) -> {
                         if (e.getScreen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> screen
                                 && screen.getMenu() instanceof com.wintercogs.beyonddimensions.common.menu.NetFeederMenu) {
-                            com.solr98.beyondintegration.client.FeederThirstClientState.reset();
+                            com.solr98.beyondintegration.modules.thirst.FeederThirstClientState.reset();
                             com.solr98.beyondintegration.client.page.FeederThirstPage.INSTANCE.requestCurrent();
                         }
                     });
@@ -138,9 +161,6 @@ public class ClientSetup {
                 // BD 版本不含页面扩展点：不注入
             }
         }
-        // 附魔合并（装备来自网络，服务端扫描附魔书并执行）
-        // 界面已移除：待 BD 提供存储界面右栏扩展 API 后按“复刻存储界面 + 右侧扩展”重做，
-        // 见 计划项目/待办/2026-10-30-附魔合并界面复刻存储界面右侧扩展.md
     }
 
     /**
@@ -154,7 +174,7 @@ public class ClientSetup {
             net.minecraftforge.fml.ModLoadingContext.get().registerExtensionPoint(
                     net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory.class,
                     () -> new net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory(
-                            (mc, parent) -> com.solr98.beyondintegration.client.config.ModConfigScreen
+                            (mc, parent) -> com.solr98.beyondintegration.modules.cloth.client.config.ModConfigScreen
                                     .createScreen(parent)));
         } catch (Throwable ignored) {
             // Cloth Config 版本不兼容：保持无配置界面

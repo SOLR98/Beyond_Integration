@@ -1,5 +1,8 @@
 package com.solr98.beyondintegration.feature.terminal;
 
+import com.solr98.beyondintegration.modules.sentry.SentryBindTarget;
+import com.solr98.beyondintegration.modules.sw.VehicleBindTarget;
+
 import java.util.ArrayList;
 import java.util.List;
 

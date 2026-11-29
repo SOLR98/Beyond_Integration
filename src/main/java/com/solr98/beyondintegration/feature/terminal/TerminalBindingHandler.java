@@ -1,5 +1,8 @@
 package com.solr98.beyondintegration.feature.terminal;
 
+import com.solr98.beyondintegration.modules.sentry.SentryBindTarget;
+import com.solr98.beyondintegration.modules.sw.VehicleBindTarget;
+
 import com.solr98.beyondintegration.BeyondIntegration;
 import com.wintercogs.beyonddimensions.common.item.NetedItem;
 import com.wintercogs.beyonddimensions.common.item.NetTerminalItem;

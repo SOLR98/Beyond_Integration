@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import dev.compixel.host.gameState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -53,7 +54,7 @@ import net.minecraft.network.chat.Component
  * <p>窗口比常规页更宽（`SLOT_WINDOW_WIDTH * 2`），并且含多个控件的行都用 `BdChoiceSetting`
  * 让控件独占一行，避免把左侧标题/说明挤成多行。
  */
-object ComponentGalleryPage : BdPage<DimensionsNetMenu, Unit, Unit> {
+object ComponentGalleryPage : BdPage<DimensionsNetMenu> {
 
     /** 调试页用双倍槽宽，方便一行放下多个按钮。 */
     private const val PAGE_WIDTH = SLOT_WINDOW_WIDTH * 2 - SIDE_RAIL_WIDTH
@@ -77,10 +78,11 @@ object ComponentGalleryPage : BdPage<DimensionsNetMenu, Unit, Unit> {
     override fun size(context: BdPageContext<DimensionsNetMenu>): BdPageSize =
         BdPageSize.Content(maxWidth = PAGE_WIDTH)
 
-    override fun snapshot(context: BdPageContext<DimensionsNetMenu>) {}
+    fun readState(context: BdPageContext<DimensionsNetMenu>) {}
 
     @Composable
-    override fun ColumnScope.Content(state: Unit, scope: BdPageScope<Unit>) {
+    override fun ColumnScope.Content(context: BdPageContext<DimensionsNetMenu>, scope: BdPageScope) {
+        gameState { readState(context) }
         var toggle by remember { mutableStateOf(true) }
         var chipActive by remember { mutableStateOf(false) }
         var segmented by remember { mutableStateOf(0) }

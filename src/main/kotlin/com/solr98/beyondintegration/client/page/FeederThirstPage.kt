@@ -1,4 +1,4 @@
-﻿package com.solr98.beyondintegration.client.page
+package com.solr98.beyondintegration.client.page
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -7,15 +7,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import dev.compixel.host.gameState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.solr98.beyondintegration.client.FeederThirstClientState
-import com.solr98.beyondintegration.feature.feeder.FeederThirstSettings
+import com.solr98.beyondintegration.modules.thirst.FeederThirstClientState
+import com.solr98.beyondintegration.modules.thirst.FeederThirstSettings
 import com.solr98.beyondintegration.network.PacketHandler
 import com.solr98.beyondintegration.network.RequestFeederThirstPacket
 import com.solr98.beyondintegration.network.SetFeederThirstPacket
@@ -55,7 +56,7 @@ data class FeederThirstState(
  * `FeederThirstStatePacket` 到 `FeederThirstClientState`；滑动只在本地即时显示，
  * 停手 150ms 后才发设置包（防抖）。
  */
-object FeederThirstPage : BdPage<NetFeederMenu, FeederThirstState, Unit> {
+object FeederThirstPage : BdPage<NetFeederMenu> {
 
     /** 上限值（阈值范围 0~20 的满值）。 */
     private const val FULL = 20
@@ -86,7 +87,7 @@ object FeederThirstPage : BdPage<NetFeederMenu, FeederThirstState, Unit> {
     override fun size(context: BdPageContext<NetFeederMenu>): BdPageSize =
         BdPageSize.Content(maxWidth = PAGE_WIDTH)
 
-    override fun snapshot(context: BdPageContext<NetFeederMenu>): FeederThirstState =
+    fun readState(context: BdPageContext<NetFeederMenu>): FeederThirstState =
         FeederThirstState(
             FeederThirstClientState.thirst(),
             FeederThirstClientState.quenched(),
@@ -95,7 +96,8 @@ object FeederThirstPage : BdPage<NetFeederMenu, FeederThirstState, Unit> {
         )
 
     @Composable
-    override fun ColumnScope.Content(state: FeederThirstState, scope: BdPageScope<Unit>) {
+    override fun ColumnScope.Content(context: BdPageContext<NetFeederMenu>, scope: BdPageScope) {
+        val state by gameState { readState(context) }
         // 后两项 > 0 即为「饱和维持模式」：前两项固定上限、禁止调整
         val holdMode = state.quenched > 0 || state.saturation > 0
 

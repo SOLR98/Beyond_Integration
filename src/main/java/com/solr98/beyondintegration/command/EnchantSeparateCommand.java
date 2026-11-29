@@ -1,6 +1,7 @@
 package com.solr98.beyondintegration.command;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.solr98.beyondintegration.command.util.PermissionChecker;
 import com.solr98.beyondintegration.feature.enchant.EnchantmentBookSeparatorHandler;
 import com.wintercogs.beyonddimensions.api.dimensionnet.DimensionsNet;
 import net.minecraft.commands.CommandSourceStack;
@@ -12,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
  * 附魔分离命令。
  * 注册 /bdtools enchant separate 子命令：将执行者主要网络中
  * 带附魔的书籍/物品进行附魔分离处理。
+ * <p>需要对该网络有访问权限（成员 / 经理 / 所有者 / OP）：分离会消耗网络 XP 与空白书。
  */
 public class EnchantSeparateCommand {
 
@@ -36,6 +38,9 @@ public class EnchantSeparateCommand {
             DimensionsNet net = DimensionsNet.getPrimaryNetFromPlayer(player);
             if (net == null) {
                 src.sendFailure(CommandLang.component("error.no_primary_network"));
+                return 0;
+            }
+            if (!PermissionChecker.checkNetworkAccessPermission(src, net, player)) {
                 return 0;
             }
             Component result = EnchantmentBookSeparatorHandler.separateAll(net);

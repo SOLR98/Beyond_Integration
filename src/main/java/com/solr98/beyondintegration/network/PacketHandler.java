@@ -1,5 +1,13 @@
 package com.solr98.beyondintegration.network;
 
+import com.solr98.beyondintegration.modules.tacz.net.RequestNetworkItemsPacket;
+
+import com.solr98.beyondintegration.modules.tacz.net.RequestNetAttachmentsPacket;
+
+import com.solr98.beyondintegration.modules.tacz.net.NetRefitAttachmentPacket;
+
+import com.solr98.beyondintegration.modules.tacz.net.NetAttachmentsPacket;
+
 import com.solr98.beyondintegration.BeyondIntegration;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -264,6 +272,12 @@ public class PacketHandler {
                 NetRefitAttachmentPacket::encode,
                 NetRefitAttachmentPacket::decode,
                 NetRefitAttachmentPacket::handle);
+
+        // 客户端就绪后请求首次全局同步（错开载入忙期，避免 KeepAlive 超时）
+        INSTANCE.registerMessage(id++, RequestGlobalSyncPacket.class,
+                RequestGlobalSyncPacket::encode,
+                RequestGlobalSyncPacket::decode,
+                RequestGlobalSyncPacket::handle);
     }
 
     /** 客户端 → 服务端发送 */

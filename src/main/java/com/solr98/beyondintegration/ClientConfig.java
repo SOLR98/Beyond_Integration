@@ -37,10 +37,14 @@ public class ClientConfig {
         public final ForgeConfigSpec.BooleanValue enchantLevelRoman;
         /** 附魔合并工作站每页候选行数（默认 5，最高 10；改动需重开界面生效） */
         public final ForgeConfigSpec.IntValue enchantMergeRows;
+        /** 附魔合并底部按钮/翻页是否跟随实际可附魔项（false = 固定在每页行数位置） */
+        public final ForgeConfigSpec.BooleanValue enchantMergeFooterFollows;
         /** 右侧工作站切换按钮的顺序/可见集（有序枚举名列表；可隐藏或重排） */
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> workstationOrder;
         /** 快捷栏上方显示主网络同步状态 HUD（客户端偏好；仅同步启用时显示） */
         public final ForgeConfigSpec.BooleanValue showNetSyncStatus;
+        /** 进入世界后等待多少 tick 再请求首次全局同步（错开载入忙期，默认 600 = 30s） */
+        public final ForgeConfigSpec.IntValue netSyncSettleTicks;
         /** HUD 位置布局：每项 {@code <id>=RELATIVE:dx:dy} 或 {@code <id>=ABSOLUTE:x:y}；无项=默认位置 */
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> hudLayout;
         /** 是否允许用快捷键打开 HUD 位置可视化编辑器 */
@@ -69,6 +73,9 @@ public class ClientConfig {
             enchantMergeRows = builder
                     .comment(ConfigCommentLang.comment("enchant_merge_rows"))
                     .defineInRange("enchant_merge_rows", 5, 1, 10);
+            enchantMergeFooterFollows = builder
+                    .comment(ConfigCommentLang.comment("enchant_merge_footer_follows"))
+                    .define("enchant_merge_footer_follows", true);
             workstationOrder = builder
                     .comment(ConfigCommentLang.comment("workstation_order"))
                     .defineList("workstation_order",
@@ -77,6 +84,9 @@ public class ClientConfig {
             showNetSyncStatus = builder
                     .comment(ConfigCommentLang.comment("show_net_sync_status"))
                     .define("show_net_sync_status", false);
+            netSyncSettleTicks = builder
+                    .comment(ConfigCommentLang.comment("primary_net_sync_settle_ticks"))
+                    .defineInRange("primary_net_sync_settle_ticks", 600, 0, 72000);
             hudLayout = builder
                     .comment(ConfigCommentLang.comment("hud_layout"))
                     .defineList("hud_layout", Collections.emptyList(), obj -> obj instanceof String);
@@ -158,6 +168,15 @@ public class ClientConfig {
     /** 写入附魔合并每页候选行数并保存客户端配置 */
     public static void setEnchantMergeRows(int v) {
         CLIENT.enchantMergeRows.set(v);
+        CLIENT_SPEC.save();
+    }
+
+    /** 读取附魔合并底部按钮是否跟随实际可附魔项（false = 固定在每页行数位置） */
+    public static boolean enchantMergeFooterFollowsRows() { return CLIENT.enchantMergeFooterFollows.get(); }
+
+    /** 写入附魔合并底部跟随开关并保存客户端配置 */
+    public static void setEnchantMergeFooterFollowsRows(boolean v) {
+        CLIENT.enchantMergeFooterFollows.set(v);
         CLIENT_SPEC.save();
     }
 
