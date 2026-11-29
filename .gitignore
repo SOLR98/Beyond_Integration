@@ -5,8 +5,14 @@ out/
 
 # 本地运行环境与构建依赖（不随仓库分发）
 run/
-libs/
+/libs/*
 taczpack/
+# CI 构建所需的预构建 jar（白名单，随仓库分发）
+!/libs/beyonddimensions-1.20.1-forge-0.8.11.jar
+!/libs/taczaddon-1.1.8.3.jar
+!/libs/rs_integration-1.5.2.2.jar
+!/libs/ffs_money-1.1.6-forge-1.20.1.jar
+!/libs/jei-1.20.1-forge-15.56.0.205.jar
 
 # 本地 BD 源码（构建时需自行准备 NEW_BD/ 或工程内 new_BD/）
 new_BD/
