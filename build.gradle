@@ -174,12 +174,13 @@ dependencies {
     // Beyond Dimensions 0.8.9（1.21.1 neoforge）：libs/ 本地 jar。
     // 必须 implementation：开发环境只有进入运行时类路径才会被 FML 当作 mod 加载。
     implementation files("libs/BeyondDimensions-0.8.9-1.21.1-neoforge.jar")
-    // CompixelUI 0.1.18（与 BD 0.8.9 的 compixel_version 对齐）：libs/ 本地 jar。
+    // CompixelUI 0.1.18（与 BD 0.8.9 的 compixel_version 对齐）：改用 maven 坐标，
+    // 这样 CI 无需本地 libs/ 即可构建。
     // Neo 版 jar 不带 jarJar，Compose/AndroidX 运行时库需要单独引入（同时供编译使用）；
     // Kotlin 库仅编译期需要，运行时由 Kotlin for Forge 提供。
-    implementation files("libs/CompixelUI-0.1.18-1.21.1-neoforge.jar")
-    implementation files("libs/CompixelUI-runtime-standard-1.2.0.jar")
-    compileOnly files("libs/CompixelUI-kotlin-1.0.0.jar")
+    implementation "dev.compixel:compixel-neoforge-1.21.1:0.1.18"
+    implementation "dev.compixel:compixel-runtime-standard:1.2.0"
+    compileOnly "dev.compixel:compixel-kotlin:1.0.0"
     // Kotlin 运行时（与 CompixelUI / BD 对齐）
     implementation "maven.modrinth:kotlin-for-forge:5.12.0"
     // 编译期 KFF API（运行时 jar 是 jar-in-jar，不向编译类路径暴露）

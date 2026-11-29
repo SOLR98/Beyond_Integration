@@ -5,8 +5,10 @@ out/
 
 # 本地运行环境与构建依赖（不随仓库分发）
 run/
-libs/
+/libs/*
 taczpack/
+# CI 构建所需的预构建 jar（白名单，随仓库分发）
+!/libs/BeyondDimensions-0.8.9-1.21.1-neoforge.jar
 
 # 本地 BD 源码（构建时需自行准备 NEW_BD/ 或工程内 new_BD/）
 new_BD/
