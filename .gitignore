@@ -13,6 +13,7 @@ taczpack/
 !/libs/rs_integration-1.5.2.2.jar
 !/libs/ffs_money-1.1.6-forge-1.20.1.jar
 !/libs/jei-1.20.1-forge-15.56.0.205.jar
+!/libs/jei-238222-7920915-mapped.jar
 
 # 本地 BD 源码（构建时需自行准备 NEW_BD/ 或工程内 new_BD/）
 new_BD/

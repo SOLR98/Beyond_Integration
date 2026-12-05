@@ -262,10 +262,11 @@ dependencies {
     // Project ID: 361579
     implementation fg.deobf("curse.maven:spark-361579:4738952")
     // JEI (配方查看器) - Project ID: 238222
-    compileOnly fg.deobf("curse.maven:jei-238222:7920915")
-    runtimeOnly fg.deobf("curse.maven:jei-238222:7920915")
     // 新版 JEI（本地 jar，含 overlay.ingredients 包）：覆盖旧版 curse JEI 的编译面
     compileOnly files("libs/jei-1.20.1-forge-15.56.0.205.jar")
+    // 旧版 JEI（15.2.0.28 的 deobf jar）：旧布局 Mixin 需要，随仓库分发以便 CI 构建
+    compileOnly files("libs/jei-238222-7920915-mapped.jar")
+    runtimeOnly files("libs/jei-238222-7920915-mapped.jar")
     // 新版 JEI（15.56+，IngredientGridTooltipHelper 移入 .ingredients 包）：仅编译期，
     // 用于 New 后缀 Mixin 的双版本适配（运行时按实际布局由 MixinPlugin 选择）
     implementation fg.deobf("curse.maven:irons-spells-n-spellbooks-855414:7402504")
