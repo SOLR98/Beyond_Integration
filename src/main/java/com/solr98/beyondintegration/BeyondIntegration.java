@@ -68,6 +68,9 @@ public class BeyondIntegration {
         // Register menu types（当前仅网络通道过滤界面）
         com.solr98.beyondintegration.init.ModMenus.register(modEventBus);
 
+        // 网络磁铁：向 BD 设置页追加“流体范围”设置项（物品范围沿用 BD 原生 RANGE）
+        com.solr98.beyondintegration.feature.magnet.MagnetMachineSettings.register(modEventBus);
+
         // Register purified water fluids (dirty/slightly_dirty/acceptable/purified)
         com.solr98.beyondintegration.init.ModFluids.register(modEventBus);
 

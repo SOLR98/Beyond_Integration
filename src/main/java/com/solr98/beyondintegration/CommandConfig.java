@@ -246,13 +246,9 @@ public class CommandConfig
         /** 维度网络方块被破坏时保留配置 NBT（标记槽 + 方块配置；默认开启） */
         public final ForgeConfigSpec.BooleanValue netedBlockKeepNbt;
 
-        // ===== 网络磁铁（BI 接管吸取范围/间隔，完全自定义档位） =====
-        /** 是否使用下方自定义档位列表（false 时用与 BD 等价的默认六档） */
+        // ===== 网络磁铁（BI 接管吸取范围/间隔） =====
+        /** 网络磁铁自定义范围/间隔总开关（关闭时走 BD 原逻辑） */
         public final ForgeConfigSpec.BooleanValue magnetCustomTiersEnabled;
-        /** 物品吸取档位列表，格式：名称:半径:间隔（半径 -1 = 整区块） */
-        public final ForgeConfigSpec.ConfigValue<List<? extends String>> magnetItemRangeTiers;
-        /** 流体吸取档位列表，格式：名称:半径:间隔（半径 -1 = 整区块） */
-        public final ForgeConfigSpec.ConfigValue<List<? extends String>> magnetFluidRangeTiers;
 
     // 女仆 P 点（Touhou Little Maid）
     public final ForgeConfigSpec.BooleanValue maidPowerEnabled;
@@ -602,28 +598,6 @@ public class CommandConfig
             magnetCustomTiersEnabled = builder
                     .comment(ConfigCommentLang.comment("magnet.custom_tiers_enabled"))
                     .define("custom_tiers_enabled", true);
-            magnetItemRangeTiers = builder
-                    .comment(ConfigCommentLang.comment("magnet.item_range_tiers"))
-                    .defineList("item_range_tiers",
-                            Arrays.asList(
-                                    "lowest:2:0",
-                                    "low:3:0",
-                                    "mid:5:2",
-                                    "high:7:5",
-                                    "highest:10:10",
-                                    "chunk:-1:1200"),
-                            obj -> obj instanceof String);
-            magnetFluidRangeTiers = builder
-                    .comment(ConfigCommentLang.comment("magnet.fluid_range_tiers"))
-                    .defineList("fluid_range_tiers",
-                            Arrays.asList(
-                                    "lowest:2:0",
-                                    "low:3:0",
-                                    "mid:5:10",
-                                    "high:7:20",
-                                    "highest:10:50",
-                                    "chunk:-1:1200"),
-                            obj -> obj instanceof String);
             builder.pop();
 
             // ===== 女仆 P 点（Touhou Little Maid）：拾取入网 + 网络回填 =====
@@ -1112,12 +1086,6 @@ public class CommandConfig
 
     /** 网络磁铁是否使用自定义档位列表 */
     public static boolean magnetCustomTiersEnabled() { return SERVER.magnetCustomTiersEnabled.get(); }
-
-    /** 网络磁铁物品吸取档位列表（名称:半径:间隔；半径 -1 = 整区块） */
-    public static List<? extends String> magnetItemRangeTiers() { return SERVER.magnetItemRangeTiers.get(); }
-
-    /** 网络磁铁流体吸取档位列表（名称:半径:间隔；半径 -1 = 整区块） */
-    public static List<? extends String> magnetFluidRangeTiers() { return SERVER.magnetFluidRangeTiers.get(); }
 
     // ── 女仆 P 点（Touhou Little Maid）──
     public static boolean maidPowerEnabled() { return SERVER.maidPowerEnabled.get(); }

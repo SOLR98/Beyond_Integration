@@ -585,30 +585,6 @@ public class ModConfigScreen {
                 .setDefaultValue(true)
                 .setSaveConsumer(CommandConfig.SERVER.magnetCustomTiersEnabled::set)
                 .build());
-        magnet.addEntry(eb.startStrList(
-                Component.translatable("beyond_integration.config.magnet.item_range_tiers"),
-                new ArrayList<>(CommandConfig.SERVER.magnetItemRangeTiers.get()))
-                .setDefaultValue(Arrays.asList(
-                        "lowest:2:0",
-                        "low:3:0",
-                        "mid:5:2",
-                        "high:7:5",
-                        "highest:10:10",
-                        "chunk:-1:1200"))
-                .setSaveConsumer(list -> CommandConfig.SERVER.magnetItemRangeTiers.set(new ArrayList<>(list)))
-                .build());
-        magnet.addEntry(eb.startStrList(
-                Component.translatable("beyond_integration.config.magnet.fluid_range_tiers"),
-                new ArrayList<>(CommandConfig.SERVER.magnetFluidRangeTiers.get()))
-                .setDefaultValue(Arrays.asList(
-                        "lowest:2:0",
-                        "low:3:0",
-                        "mid:5:10",
-                        "high:7:20",
-                        "highest:10:50",
-                        "chunk:-1:1200"))
-                .setSaveConsumer(list -> CommandConfig.SERVER.magnetFluidRangeTiers.set(new ArrayList<>(list)))
-                .build());
 
         // ========== 口渴（网络喂食器） ==========
         ConfigCategory feederThirst = builder.getOrCreateCategory(

@@ -39,8 +39,6 @@ public class ClientConfig {
         public final ForgeConfigSpec.IntValue enchantMergeRows;
         /** 附魔合并底部按钮/翻页是否跟随实际可附魔项（false = 固定在每页行数位置） */
         public final ForgeConfigSpec.BooleanValue enchantMergeFooterFollows;
-        /** 右侧工作站切换按钮的顺序/可见集（有序枚举名列表；可隐藏或重排） */
-        public final ForgeConfigSpec.ConfigValue<List<? extends String>> workstationOrder;
         /** 快捷栏上方显示主网络同步状态 HUD（客户端偏好；仅同步启用时显示） */
         public final ForgeConfigSpec.BooleanValue showNetSyncStatus;
         /** 进入世界后等待多少 tick 再请求首次全局同步（错开载入忙期，默认 600 = 30s） */
@@ -76,11 +74,6 @@ public class ClientConfig {
             enchantMergeFooterFollows = builder
                     .comment(ConfigCommentLang.comment("enchant_merge_footer_follows"))
                     .define("enchant_merge_footer_follows", true);
-            workstationOrder = builder
-                    .comment(ConfigCommentLang.comment("workstation_order"))
-                    .defineList("workstation_order",
-                            java.util.Arrays.asList("ANVIL", "CUT", "GRIND", "SMITH", "CRAFT", "ENCHANT", "ENCHANT_MERGE"),
-                            obj -> obj instanceof String);
             showNetSyncStatus = builder
                     .comment(ConfigCommentLang.comment("show_net_sync_status"))
                     .define("show_net_sync_status", false);
@@ -136,15 +129,6 @@ public class ClientConfig {
 
     public static void setEnchantLevelRoman(boolean v) {
         CLIENT.enchantLevelRoman.set(v);
-        CLIENT_SPEC.save();
-    }
-
-    /** 读取右侧工作站按钮顺序/可见集（有序模式名列表） */
-    public static List<? extends String> workstationOrder() { return CLIENT.workstationOrder.get(); }
-
-    /** 写入右侧工作站按钮顺序/可见集并保存客户端配置 */
-    public static void setWorkstationOrder(List<? extends String> v) {
-        CLIENT.workstationOrder.set(v);
         CLIENT_SPEC.save();
     }
 

@@ -7,6 +7,8 @@
   "plugin": "com.solr98.beyondintegration.mixin.MixinPlugin",
   "mixins": [
     "NetTerminalItemMixin",
+    "NetMagnetItemMixin",
+    "MachineTypeSettingsMixin",
     "tacz.AbstractGunItemMixin",
     "tacz.ModernKineticGunScriptAPIMixin",
     "sentry.SentryArmBlockMixin",

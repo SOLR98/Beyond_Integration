@@ -69,9 +69,6 @@ import dev.compixel.forge.item.ItemIcon
 import dev.compixel.forge.item.MinecraftItemIcon
 import dev.compixel.host.gameState
 import dev.compixel.ui.ore.display.OreText
-import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphics
-import net.minecraft.client.renderer.LightTexture
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
@@ -80,7 +77,6 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.enchantment.EnchantmentHelper
 import net.minecraft.world.item.enchantment.EnchantmentInstance
-import org.joml.Quaternionf
 import kotlin.math.roundToInt
 
 /** 附魔合并的一行候选（对应服务端 [EnchantMergeService.Candidate]）。 */
@@ -808,43 +804,7 @@ object EnchantMergeWorkbenchUi : StorageWorkbench {
     override fun size(context: StorageWorkbenchContext): StorageWorkbenchSize =
         StorageWorkbenchSize(StorageWorkbenches.MAX_WIDTH, 72)
 
-    /** 工作台内的玩家预览：用 CompixelUI 的 native 图标回调在 16x16 GUI 区域内渲染玩家模型（面向鼠标）。 */
-    private fun playerIcon(): ItemIcon? {
-        val mc = Minecraft.getInstance()
-        val player = mc.player ?: return null
-        return ItemIcon.drawn(
-            "beyond_integration:enchant_merge_player",
-            java.util.function.Consumer<GuiGraphics> { g ->
-                // 鼠标相对窗口中心 → 身体朝向 / 头部俯仰（0.7 同款思路，按屏幕中心近似）
-                val window = mc.window
-                val scale = window.guiScale.coerceAtLeast(1.0)
-                val mx = mc.mouseHandler.xpos() / scale
-                val my = mc.mouseHandler.ypos() / scale
-                val dx = (mx - window.guiScaledWidth / 2.0).coerceIn(-120.0, 120.0)
-                val dy = (my - window.guiScaledHeight / 2.0).coerceIn(-120.0, 120.0)
-                val yaw = (dx * 0.35).coerceIn(-35.0, 35.0)
-                val pitch = (dy * 0.3).coerceIn(-18.0, 18.0)
-                val prevBody = player.yBodyRot
-                val prevYaw = player.yRot
-                player.yBodyRot = 180f + yaw.toFloat()
-                player.yRot = 180f + yaw.toFloat()
-                val quat = Quaternionf()
-                    .rotateZ(Math.PI.toFloat())
-                    .rotateX(pitch.toFloat() * (Math.PI / 180.0).toFloat())
-                g.pose().pushPose()
-                g.pose().translate(8.0, 15.0, 50.0)
-                g.pose().scale(8.5f, 8.5f, -8.5f)
-                g.pose().mulPose(quat)
-                mc.entityRenderDispatcher.render(
-                    player, 0.0, 0.0, 0.0, 0f, 1f,
-                    g.pose(), g.bufferSource(), LightTexture.FULL_BRIGHT,
-                )
-                g.pose().popPose()
-                player.yBodyRot = prevBody
-                player.yRot = prevYaw
-            },
-        )
-    }
+    /** 工作台内的玩家预览已移除（不再渲染玩家模型）。 */
 
     @Composable
     override fun Content(context: StorageWorkbenchContext, scope: StorageWorkbenchScope) {
@@ -870,13 +830,7 @@ object EnchantMergeWorkbenchUi : StorageWorkbench {
                         BdSlot(scope.slots, widget.armorSlot(order[i]))
                     }
                 }
-                // 中：玩家模型
-                val icon = remember { playerIcon() }
-                if (icon != null) {
-                    Box(Modifier.offset(22.dp, 6.dp)) {
-                        MinecraftItemIcon(icon, Modifier.size(56.dp))
-                    }
-                }
+                // 中：玩家模型已移除
                 // 右：3×3 合成格 + 结果（复用 BD 自带合成部件）
                 val crafting = context.menu.widget(CraftingWidget::class.java)
                 if (crafting != null) {
