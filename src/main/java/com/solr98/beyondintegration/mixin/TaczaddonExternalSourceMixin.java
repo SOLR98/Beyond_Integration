@@ -30,7 +30,7 @@ public abstract class TaczaddonExternalSourceMixin {
         try {
             Object screen = Minecraft.getInstance().screen;
             if (screen instanceof com.tacz.guns.client.gui.GunSmithTableScreen tableScreen) {
-                if (screen instanceof com.mafuyu404.taczaddon.init.VirtualContainerLoader loader) {
+                if (screen instanceof com.mafuyu404.taczaddon.inventory.client.VirtualContainerLoader loader) {
                     loader.taczaddon$setVirtualContainer(new ArrayList<>());
                     tableScreen.updateIngredientCount();
                 }

@@ -108,7 +108,7 @@ public abstract class GunSmithTableScreenMixin extends AbstractContainerScreen<G
         if (!ModList.get().isLoaded("taczaddon")) return;
         try {
             Object self = this;
-            if (self instanceof com.mafuyu404.taczaddon.init.VirtualContainerLoader loader) {
+            if (self instanceof com.mafuyu404.taczaddon.inventory.client.VirtualContainerLoader loader) {
                 loader.taczaddon$setVirtualContainer(new ArrayList<>());
             }
         } catch (Throwable ignored) {}
