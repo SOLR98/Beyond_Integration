@@ -1,4 +1,4 @@
-package com.solr98.beyondintegration.modules.apoth;
+package com.solr98.beyondintegration.feature.charm;
 
 import com.solr98.beyondintegration.CommandConfig;
 import com.solr98.beyondintegration.feature.ammo.common.NetworkAmmoData;

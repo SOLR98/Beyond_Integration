@@ -3,7 +3,7 @@ package com.solr98.beyondintegration.network;
 import com.solr98.beyondintegration.handler.NetMenuResolver;
 
 import com.solr98.beyondintegration.feature.ammo.common.NetworkAmmoData;
-import com.solr98.beyondintegration.modules.apoth.PotionCharmMode;
+import com.solr98.beyondintegration.feature.charm.PotionCharmMode;
 import com.solr98.beyondintegration.handler.PotionCharmAccessor;
 import com.wintercogs.beyonddimensions.api.dimensionnet.DimensionsNet;
 import net.minecraft.network.FriendlyByteBuf;

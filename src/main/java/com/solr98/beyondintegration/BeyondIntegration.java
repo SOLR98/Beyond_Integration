@@ -167,13 +167,13 @@ public class BeyondIntegration {
         registerSwAmmoPollingService();
         // 通用装备位充电与网络药水护符改为 BD 网络 tick 任务（NetTickTasks）
         com.solr98.beyondintegration.modules.sw.EnergyChargeTask.register();
-        com.solr98.beyondintegration.modules.apoth.PotionCharmTask.register();
+        com.solr98.beyondintegration.feature.charm.PotionCharmTask.register();
         // 网络药水护符缓存清理（网络销毁 / 服务器停止）
         MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.server.ServerStoppingEvent stopEvent) ->
-                com.solr98.beyondintegration.modules.apoth.NetworkPotionCharmHandler.clearCaches());
+                com.solr98.beyondintegration.feature.charm.NetworkPotionCharmHandler.clearCaches());
         MinecraftForge.EVENT_BUS.addListener(
                 (com.wintercogs.beyonddimensions.api.event.dimensionnet.DimensionsNetEvent.Destroyed destroyedEvent) ->
-                        com.solr98.beyondintegration.modules.apoth.NetworkPotionCharmHandler
+                        com.solr98.beyondintegration.feature.charm.NetworkPotionCharmHandler
                                 .onNetDestroyed(destroyedEvent.getDestroyedId()));
         // 终端绑定统一分发：方块=左键（哨戒炮等）、实体=右键（sbw 载具等）
         com.solr98.beyondintegration.feature.terminal.TerminalBindingHub.registerBlock(
@@ -257,7 +257,7 @@ public class BeyondIntegration {
     public void onServerStarted(net.minecraftforge.event.server.ServerStartedEvent event) {
         com.solr98.beyondintegration.modules.irons.ManaNetRegenTask.setServer(event.getServer());
         com.solr98.beyondintegration.modules.sw.EnergyChargeTask.setServer(event.getServer());
-        com.solr98.beyondintegration.modules.apoth.PotionCharmTask.setServer(event.getServer());
+        com.solr98.beyondintegration.feature.charm.PotionCharmTask.setServer(event.getServer());
         com.solr98.beyondintegration.modules.goety.SoulKeyMigration.migrateIfEnabled(event.getServer());
         com.solr98.beyondintegration.modules.irons.ManaKeyMigration.migrate(event.getServer());
         // SW 旧版虚拟弹药 → 散装弹药物品（存档已加载、BD 网络可读写时执行一次）
@@ -294,7 +294,7 @@ public class BeyondIntegration {
                 com.solr98.beyondintegration.core.subscribe.BdSubscriptionHub.clearAll();
                 com.solr98.beyondintegration.modules.irons.ManaNetRegenTask.setServer(null);
                 com.solr98.beyondintegration.modules.sw.EnergyChargeTask.setServer(null);
-                com.solr98.beyondintegration.modules.apoth.PotionCharmTask.setServer(null);
+                com.solr98.beyondintegration.feature.charm.PotionCharmTask.setServer(null);
             }
         );
         // 服务器停止时显式落盘 beyond_integration_attachments.dat（NetworkAmmoData 持久化）
