@@ -9,6 +9,8 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -148,6 +150,68 @@ public class CommandUtils {
         List<Integer> valid = new ArrayList<>();
         for (int id : netIds) if (isValidNetworkId(id)) valid.add(id);
         return valid;
+    }
+
+    /** 获取流体名称。 */
+    public static String getFluidName(Fluid fluid) {
+        var id = net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(fluid);
+        if (id != null) return id.toString();
+        return fluid.getFluidType().getDescriptionId();
+    }
+
+    /** 获取流体名称（通过流体堆栈）。 */
+    public static String getFluidName(FluidStack fluidStack) {
+        if (fluidStack.isEmpty()) return CommandLang.get("display.empty_fluid");
+        return getFluidName(fluidStack.getFluid());
+    }
+
+    /** 解析网络ID参数（支持整数、@p/@s 或在线玩家名）。 */
+    public static int parseNetworkIdParameter(CommandSourceStack source, String param) {
+        if (param == null || param.isEmpty()) {
+            source.sendFailure(CommandLang.component("error.network_id_required"));
+            throw new IllegalArgumentException(CommandLang.get("error.network_id_required"));
+        }
+        if (param.startsWith("@")) {
+            ServerPlayer player = null;
+            if (param.equals("@p") || param.equals("@s")) {
+                player = source.getPlayer();
+                if (player == null) {
+                    source.sendFailure(CommandLang.component("error.player_required_for_command"));
+                    throw new IllegalArgumentException(CommandLang.get("error.player_required_for_command"));
+                }
+            } else {
+                source.sendFailure(CommandLang.component("error.unsupported_player_selector", param));
+                throw new IllegalArgumentException(CommandLang.get("error.unsupported_player_selector", param));
+            }
+            return getPlayerPrimaryNetworkId(player);
+        }
+        ServerPlayer player = source.getServer().getPlayerList().getPlayerByName(param);
+        if (player != null) return getPlayerPrimaryNetworkId(player);
+        try {
+            return Integer.parseInt(param);
+        } catch (NumberFormatException e) {
+            source.sendFailure(CommandLang.component("error.invalid_network_id_or_player", param));
+            throw new IllegalArgumentException(CommandLang.get("error.invalid_network_id_or_player", param));
+        }
+    }
+
+    /** 获取玩家的主要网络ID。 */
+    private static int getPlayerPrimaryNetworkId(ServerPlayer player) {
+        DimensionsNet net = DimensionsNet.getPrimaryNetFromPlayer(player);
+        if (net == null) {
+            throw new IllegalArgumentException(CommandLang.get("error.player_not_in_any_network", player.getGameProfile().getName()));
+        }
+        return net.getId();
+    }
+
+    /** 解析玩家列表参数（名字 → 在线玩家）。 */
+    public static List<ServerPlayer> parsePlayerList(CommandSourceStack source, String[] playerNames) {
+        List<ServerPlayer> players = new ArrayList<>();
+        for (String playerName : playerNames) {
+            ServerPlayer player = source.getServer().getPlayerList().getPlayerByName(playerName);
+            if (player != null) players.add(player);
+        }
+        return players;
     }
 
     /** 校验玩家名格式是否合法（3~16 位字母数字下划线）。 */

@@ -41,8 +41,7 @@ public final class BDNetworkCommands {
         CommandBuildContext context = event.getBuildContext();
         
         // 注册主命令 /bdtools（仅供OP使用的子命令自带权限检查）
-        dispatcher.register(
-            Commands.literal("bdtools")
+        var root = Commands.literal("bdtools")
                 .then(buildNetworkCommands(context))
                 .then(buildMemberCommands())
                 .then(buildMyNetworksCommand())
@@ -50,7 +49,16 @@ public final class BDNetworkCommands {
                 // OP专用命令：可以打开任何网络
                 .then(NetworkOpenCommand.registerOpenAny())
                 .then(EnchantSeparateCommand.register())
-        );
+                // 网络容量命令（单键上限 / 槽位上限），与 1.20.1 一致挂在 /bdtools 根
+                .then(NetworkCapacityCommand.register());
+        // 联动模块命令：按 modId 门控后挂到 /bdtools 下（如 /bdtools tacz ...、/bdtools apoth ...）
+        for (com.solr98.beyondintegration.command.ModuleCommand module
+                : com.solr98.beyondintegration.command.ModuleCommands.all()) {
+            if (!net.neoforged.fml.ModList.get().isLoaded(module.modId())) continue;
+            var branch = module.build(context);
+            if (branch != null) root.then(branch);
+        }
+        dispatcher.register(root);
     }
 
     /**

@@ -99,6 +99,13 @@ public class ModConfigScreen {
                 .setDefaultValue(5).setMin(1).setMax(10)
                 .setSaveConsumer(ClientConfig::setEnchantMergeRows)
                 .build());
+        clientCat.addEntry(eb.startBooleanToggle(
+                Component.translatable("beyond_integration.config.client.enchant_merge_footer_follows"),
+                ClientConfig.CLIENT.enchantMergeFooterFollows.get())
+                .setTooltip(Component.translatable("beyond_integration.config.client.enchant_merge_footer_follows.tooltip"))
+                .setDefaultValue(true)
+                .setSaveConsumer(ClientConfig::setEnchantMergeFooterFollowsRows)
+                .build());
 
         // HUD 位置：统一布局（各 HUD 位置由可视化编辑器写入 hud_layout；此处仅开关编辑器）
         clientCat.addEntry(eb.startBooleanToggle(
@@ -558,40 +565,6 @@ public class ModConfigScreen {
                 CommandConfig.SERVER.netedBlockKeepNbt.get())
                 .setDefaultValue(true)
                 .setSaveConsumer(CommandConfig.SERVER.netedBlockKeepNbt::set)
-                .build());
-
-        // ========== 网络磁铁（自定义档位吸取范围） ==========
-        ConfigCategory magnet = builder.getOrCreateCategory(
-                Component.translatable("beyond_integration.config.magnet"));
-        magnet.addEntry(eb.startBooleanToggle(
-                Component.translatable("beyond_integration.config.magnet.custom_tiers_enabled"),
-                CommandConfig.SERVER.magnetCustomTiersEnabled.get())
-                .setDefaultValue(true)
-                .setSaveConsumer(CommandConfig.SERVER.magnetCustomTiersEnabled::set)
-                .build());
-        magnet.addEntry(eb.startStrList(
-                Component.translatable("beyond_integration.config.magnet.item_range_tiers"),
-                new ArrayList<>(CommandConfig.SERVER.magnetItemRangeTiers.get()))
-                .setDefaultValue(Arrays.asList(
-                        "lowest:2:0",
-                        "low:3:0",
-                        "mid:5:2",
-                        "high:7:5",
-                        "highest:10:10",
-                        "chunk:-1:1200"))
-                .setSaveConsumer(list -> CommandConfig.SERVER.magnetItemRangeTiers.set(new ArrayList<>(list)))
-                .build());
-        magnet.addEntry(eb.startStrList(
-                Component.translatable("beyond_integration.config.magnet.fluid_range_tiers"),
-                new ArrayList<>(CommandConfig.SERVER.magnetFluidRangeTiers.get()))
-                .setDefaultValue(Arrays.asList(
-                        "lowest:2:0",
-                        "low:3:0",
-                        "mid:5:10",
-                        "high:7:20",
-                        "highest:10:50",
-                        "chunk:-1:1200"))
-                .setSaveConsumer(list -> CommandConfig.SERVER.magnetFluidRangeTiers.set(new ArrayList<>(list)))
                 .build());
 
         // ========== 口渴（网络喂食器） ==========

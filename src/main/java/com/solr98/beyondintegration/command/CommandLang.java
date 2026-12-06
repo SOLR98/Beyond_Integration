@@ -17,6 +17,29 @@ public class CommandLang
 
     static
     {
+        // 网络容量命令（单键上限 = slotCapacity，槽位上限 = slotMaxSize）
+        register("network.capacity.get",
+                CommandConfig.Language.EN_US, "Network %s: key limit %s, slot limit %s, used slots %s",
+                CommandConfig.Language.ZH_CN, "网络 %s：单键上限 %s，槽位上限 %s，已用槽位 %s");
+        register("network.capacity.set.success",
+                CommandConfig.Language.EN_US, "Network %s updated: key limit %s, slot limit %s",
+                CommandConfig.Language.ZH_CN, "网络 %s 已设置：单键上限 %s，槽位上限 %s");
+        register("network.capacity.key.success",
+                CommandConfig.Language.EN_US, "Network %s key limit: %s → %s",
+                CommandConfig.Language.ZH_CN, "网络 %s 单键上限：%s → %s");
+        register("network.capacity.slots.success",
+                CommandConfig.Language.EN_US, "Network %s slot limit: %s → %s",
+                CommandConfig.Language.ZH_CN, "网络 %s 槽位上限：%s → %s");
+        register("network.capacity.error.key_min",
+                CommandConfig.Language.EN_US, "Key limit must be at least 1",
+                CommandConfig.Language.ZH_CN, "单键上限不能小于 1");
+        register("network.capacity.error.slots_min",
+                CommandConfig.Language.EN_US, "Slot limit must be at least 1",
+                CommandConfig.Language.ZH_CN, "槽位上限不能小于 1");
+        register("network.capacity.error.slots_below_used",
+                CommandConfig.Language.EN_US, "Slot limit cannot be lower than used slots (%s)",
+                CommandConfig.Language.ZH_CN, "槽位上限不能小于当前已用槽位数（已用 %s）");
+
         register("network.list.title",
                 CommandConfig.Language.EN_US, "====== Dimension Networks ======",
                 CommandConfig.Language.ZH_CN, "========= 维度网络列表 =========");

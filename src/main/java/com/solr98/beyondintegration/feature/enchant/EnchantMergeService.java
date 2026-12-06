@@ -23,25 +23,29 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 网络内「附魔合并」的服务端逻辑（BdPage 版：没有实体槽，装备来自网络）。
+ * 网络内「附魔合并」的服务端逻辑（NeoForge 1.21.1 版，BdPage：没有实体槽，装备来自网络或玩家槽位）。
  * <p>规则与 0.7.30 的 {@code DimensionsEnchantMergeMenu.doMerge} 一致：
  * <ul>
  *   <li>扫描网络里的<b>单附魔书</b>，按附魔聚合各等级的书键与数量；</li>
- *   <li>装备是网络里的一件物品（提交时按精确键取出、改完回插）；</li>
+ *   <li>装备是网络里的一件物品或玩家槽位里的物品；</li>
  *   <li>升级需要对应等级的书（不足时拆更高级的书，消耗普通书 + 拆分 XP）；</li>
  *   <li>费用复用 {@link EnchantmentBookSeparatorHandler#calcCost} + 每项额外费用 + 倍率/百分比；
  *       全部预检通过才执行，避免部分扣除。</li>
  * </ul>
  * 装备上的已有附魔会保留；提交里 level=0 表示清除、低于当前等级表示降级（保留配置可返还书）。
- * 页面侧只做展示与选择，权威计算全在服务端。
  */
 public final class EnchantMergeService {
 
     private EnchantMergeService() {
     }
 
-    /** 候选：一件装备上可升级的附魔。{@code assume}=网络里没有对应书但配置允许“视为全有”。 */
-    public record Candidate(int enchId, int current, int max, long books, long cost, boolean assume) {
+    /**
+     * 候选：一件装备上的一个附魔项（可升级或已有）。
+     * <p>{@code byLevel} 是网络里该附魔单附魔书按等级的数量（用于面板显示库存）；
+     * {@code available} 表示这一项当前能否操作（已有附魔恒可降级/清除；新附魔需可升级且不与已有冲突）。
+     */
+    public record Candidate(int enchId, int current, int max, long books, long cost, boolean assume,
+                            Map<Integer, Integer> byLevel, boolean available) {
     }
 
     /** 提交项：目标等级（0 = 清除）。 */
@@ -68,7 +72,11 @@ public final class EnchantMergeService {
         return s.getItem().isEnchantable(s) || !EnchantmentHelper.getEnchantmentsForCrafting(s).isEmpty();
     }
 
-    /** 扫描该装备可升级的附魔候选（只读，不修改网络）。 */
+    /**
+     * 扫描该装备的附魔候选（只读，不修改网络）。
+     * <p>列出装备<b>已有</b>的附魔（可降级/清除）以及网络里有书、可升级的附魔；
+     * 与已有附魔互斥且尚未拥有的项也会列出，但 {@code available=false} 供界面灰显。
+     */
     public static List<Candidate> scan(DimensionsNet net, ItemStack item) {
         List<Candidate> out = new ArrayList<>();
         if (net == null || !canMerge(item)) return out;
@@ -79,34 +87,32 @@ public final class EnchantMergeService {
         long extraPerEnchant = CommandConfig.enchantMergeExtraCostPerEnchant();
         long assumeExtra = CommandConfig.enchantMergeAssumeAllExtraCost();
 
-        for (Map.Entry<Holder<Enchantment>, Map<Integer, BookRef>> entry : books.entrySet()) {
-            Holder<Enchantment> ench = entry.getKey();
-            int cur = existing.getOrDefault(ench, 0);
-            int maxLevel = cur;
-            long totalBooks = 0;
-            for (Map.Entry<Integer, BookRef> byLevel : entry.getValue().entrySet()) {
-                if (byLevel.getKey() > maxLevel) maxLevel = byLevel.getKey();
-                totalBooks += byLevel.getValue().count();
-            }
-            if (maxLevel <= cur) continue;
+        for (Holder<Enchantment> ench : allEnchants()) {
             if (!applicable(ench, item)) continue;
-            if (cur == 0 && checkConflict && conflicts(ench, existing)) continue;
-            long cost = EnchantmentBookSeparatorHandler.calcCost(
-                    List.of(new EnchantmentBookSeparatorHandler.Entry(ench, maxLevel)), 1) + extraPerEnchant;
-            out.add(new Candidate(enchId(ench), cur, maxLevel, totalBooks, cost, false));
-        }
-        if (assumeAll) {
-            for (Holder<Enchantment> ench : allEnchants()) {
-                if (books.containsKey(ench)) continue;
-                int cur = existing.getOrDefault(ench, 0);
-                int maxLevel = ench.value().getMaxLevel();
-                if (maxLevel <= cur) continue;
-                if (!applicable(ench, item)) continue;
-                if (cur == 0 && checkConflict && conflicts(ench, existing)) continue;
-                long cost = EnchantmentBookSeparatorHandler.calcCost(
-                        List.of(new EnchantmentBookSeparatorHandler.Entry(ench, maxLevel)), 1) + assumeExtra + extraPerEnchant;
-                out.add(new Candidate(enchId(ench), cur, maxLevel, 0, cost, true));
+            int cur = existing.getOrDefault(ench, 0);
+            Map<Integer, BookRef> byLevel = books.get(ench);
+            boolean hasBook = byLevel != null && !byLevel.isEmpty();
+            long totalBooks = 0;
+            int maxLevel = cur;
+            Map<Integer, Integer> levelCounts = new HashMap<>();
+            if (hasBook) {
+                for (Map.Entry<Integer, BookRef> byLv : byLevel.entrySet()) {
+                    if (byLv.getKey() > maxLevel) maxLevel = byLv.getKey();
+                    totalBooks += byLv.getValue().count();
+                    levelCounts.put(byLv.getKey(), (int) Math.min(Integer.MAX_VALUE, byLv.getValue().count()));
+                }
             }
+            if (assumeAll && !hasBook) maxLevel = Math.max(maxLevel, ench.value().getMaxLevel());
+            boolean conflict = cur == 0 && checkConflict && conflicts(ench, existing);
+            boolean available = cur > 0 || (!conflict && maxLevel > cur);
+            long cost = 0;
+            if (maxLevel > cur) {
+                cost = EnchantmentBookSeparatorHandler.calcCost(
+                        List.of(new EnchantmentBookSeparatorHandler.Entry(ench, maxLevel)), 1) + extraPerEnchant;
+                if (assumeAll && !hasBook) cost += assumeExtra;
+            }
+            out.add(new Candidate(enchId(ench), cur, maxLevel, totalBooks, cost,
+                    assumeAll && !hasBook, Map.copyOf(levelCounts), available));
         }
         return out;
     }
@@ -119,11 +125,44 @@ public final class EnchantMergeService {
         if (net == null || equipmentKey == null || equipmentKey.isEmpty()) {
             return new Outcome(false, "message.beyond_integration.enchant_merge.invalid", 0);
         }
+        IStackHandler storage = net.getUnifiedStorage();
+        ItemStack item = equipmentKey.getReadOnlyStack().copy();
+        // 先取出装备（失败则不扣任何费用）
+        KeyAmount taken = storage.extract(equipmentKey, 1, false, false);
+        if (taken.isEmpty() || !(taken.key() instanceof ItemStackKey)) {
+            return new Outcome(false, "message.beyond_integration.enchant_merge.missing_item", 0);
+        }
+        ItemStack[] result = new ItemStack[1];
+        Outcome outcome = doMerge(net, item, selections, equipmentKey, result);
+        if (!outcome.ok() || result[0] == null) {
+            // 合并失败：装备放回网络
+            storage.insert(new ItemStackKey(item), item.getCount(), false);
+            net.setDirty();
+            return outcome;
+        }
+        storage.insert(new ItemStackKey(result[0]), result[0].getCount(), false);
+        net.setDirty();
+        return outcome;
+    }
+
+    /**
+     * 合并玩家槽位（背包 / 快捷栏 / 菜单槽位）里的装备：不改动网络里的装备，
+     * 调用方负责把 {@code resultOut[0]} 写回槽位。
+     */
+    public static Outcome mergeSlot(DimensionsNet net, ItemStack item, List<Selection> selections,
+                                    ItemStack[] resultOut) {
+        if (net == null || item == null || item.isEmpty()) {
+            return new Outcome(false, "message.beyond_integration.enchant_merge.invalid", 0);
+        }
+        return doMerge(net, item.copyWithCount(1), selections, null, resultOut);
+    }
+
+    private static Outcome doMerge(DimensionsNet net, ItemStack item, List<Selection> selections,
+                                   ItemStackKey equipmentKey, ItemStack[] resultOut) {
         if (!CommandConfig.enchantMergeEnable()) {
             return new Outcome(false, "message.beyond_integration.enchant_merge.disabled", 0);
         }
-        ItemStack item = equipmentKey.getReadOnlyStack().copy();
-        if (!canMerge(item)) {
+        if (item == null || item.isEmpty() || !canMerge(item)) {
             return new Outcome(false, "message.beyond_integration.enchant_merge.invalid", 0);
         }
         IStackHandler storage = net.getUnifiedStorage();
@@ -231,12 +270,6 @@ public final class EnchantMergeService {
             }
         }
 
-        // 先取出装备（失败则不扣任何费用）
-        KeyAmount taken = storage.extract(equipmentKey, 1, false, false);
-        if (taken.isEmpty() || !(taken.key() instanceof ItemStackKey)) {
-            return new Outcome(false, "message.beyond_integration.enchant_merge.missing_item", totalXp);
-        }
-
         // 扣 XP / 普通书，逐本扣书并产出拆分书
         if (totalXp > 0) storage.extract(EnchantmentBookSeparatorHandler.xpFluidKey(), totalXp, false, false);
         if (bookNeed > 0) storage.extract(new ItemStackKey(new ItemStack(Items.BOOK)), bookNeed, false, false);
@@ -263,7 +296,7 @@ public final class EnchantMergeService {
         ItemEnchantments.Mutable resultMut = new ItemEnchantments.Mutable(EnchantmentHelper.getEnchantmentsForCrafting(result));
         for (var en : sorted.entrySet()) resultMut.set(en.getKey(), en.getValue());
         EnchantmentHelper.setEnchantments(result, resultMut.toImmutable());
-        KeyAmount leftover = storage.insert(new ItemStackKey(result), result.getCount(), false);
+        resultOut[0] = result;
         net.setDirty();
         return new Outcome(true, "message.beyond_integration.enchant_merge.done", totalXp);
     }
@@ -315,6 +348,7 @@ public final class EnchantMergeService {
         book.set(DataComponents.STORED_ENCHANTMENTS, mut.toImmutable());
         storage.insert(new ItemStackKey(book), 1, false);
     }
+
     // ───────────────────── 1.21.1 附魔注册表辅助 ─────────────────────
 
     /** 取附魔注册表（1.21.1 附魔是 datapack 注册表；优先服务端，其次客户端世界）。 */
@@ -330,7 +364,7 @@ public final class EnchantMergeService {
         return null;
     }
 
-    /** 数字 id → Holder（与 enchantClue 的下发口径一致）。 */
+    /** 数字 id → Holder（与下发口径一致）。 */
     private static Holder<Enchantment> enchantById(int id) {
         if (id < 0) return null;
         var reg = registry();
@@ -355,7 +389,7 @@ public final class EnchantMergeService {
         return out;
     }
 
-    /** 全部附魔（「视为全有」模式用）。 */
+    /** 全部附魔（附魔台可展示的全部附魔）。 */
     private static List<Holder<Enchantment>> allEnchants() {
         var reg = registry();
         if (reg == null) return List.of();

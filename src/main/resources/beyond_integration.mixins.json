@@ -21,17 +21,22 @@
                    "jei.JeiIngredientElementNewMixin",
                    "jei.JeiIngredientBookmarkElementMixin",
                    "jei.JeiIngredientBookmarkElementNewMixin",
-    "tacz.GunRefitScreenNetAttachMixin"
+    "tacz.GunRefitScreenNetAttachMixin",
+                   "tacz.TaczCrawlKeyConfigGuardMixin",
+                   "tacz.TaczAimKeyConfigGuardMixin"
                ],
     "compatibilityLevel":  "JAVA_21",
     "mixins":  [
                    "FakePlayerMixin",
                    "PlaceboCacheWriteDisableMixin",
                    "NetTerminalItemMixin",
+                   "NetMagnetItemMixin",
+                   "MachineTypeSettingsMixin",
                    "tacz.AbstractGunItemMixin",
                    "tacz.ModernKineticGunScriptAPIMixin",
                    "sentry.SentryArmBlockMixin",
                    "sentry.SentryArmNetMixin",
+                   "sentry.SentryAmmoBoxAcceptMixin",
                    "sentry.SentryArmReloadMixin",
                    "sentry.SentryFakePlayerSyncMixin",
                    "sentry.SentryFakePlayerSyncMixinNew",

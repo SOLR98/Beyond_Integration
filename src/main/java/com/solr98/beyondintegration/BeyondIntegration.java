@@ -125,6 +125,9 @@ public class BeyondIntegration {
         // Register menu types（当前仅网络通道过滤界面）
         com.solr98.beyondintegration.init.ModMenus.register(modEventBus);
 
+        // 网络磁铁：向 BD 设置页追加“范围/间隔”设置项
+        com.solr98.beyondintegration.feature.magnet.MagnetMachineSettings.register(modEventBus);
+
         // Register purified water fluids (dirty/slightly_dirty/acceptable/purified)
         com.solr98.beyondintegration.init.ModFluids.register(modEventBus);
 
@@ -166,16 +169,23 @@ public class BeyondIntegration {
                 new com.solr98.beyondintegration.core.energy.NeoChargePlatform());
         // 注册网络灵魂能量键（必须在任何网络存储反序列化之前，且幂等）
         com.solr98.beyondintegration.modules.goety.SoulKeyRegistration.register();
-        // 存储界面工作台：网络附魔台（神化规则）
-        com.wintercogs.beyonddimensions.api.menu.workbench.StorageWorkbenchTypes.register(
-                com.solr98.beyondintegration.feature.enchant.ApothEnchantTableWidget.ID,
-                com.wintercogs.beyonddimensions.api.menu.workbench.StorageWorkbenchType.of(
-                        menu -> new com.solr98.beyondintegration.feature.enchant.ApothEnchantTableWidget(menu, menu.storage)));
+        // 存储界面工作台：网络附魔台（神化规则；仅 Apotheosis 加载时注册，菜单逻辑引用 apoth 类）
+        if (net.neoforged.fml.ModList.get().isLoaded("apotheosis")) {
+            com.wintercogs.beyonddimensions.api.menu.workbench.StorageWorkbenchTypes.register(
+                    com.solr98.beyondintegration.feature.enchant.ApothEnchantTableWidget.ID,
+                    com.wintercogs.beyonddimensions.api.menu.workbench.StorageWorkbenchType.of(
+                            menu -> new com.solr98.beyondintegration.feature.enchant.ApothEnchantTableWidget(menu, menu.storage)));
+        }
         // 存储界面工作台：网络附魔台（普通规则；菜单侧类型 + 客户端见 ClientSetup）
         com.wintercogs.beyonddimensions.api.menu.workbench.StorageWorkbenchTypes.register(
                 com.solr98.beyondintegration.feature.enchant.EnchantTableWidget.ID,
                 com.wintercogs.beyonddimensions.api.menu.workbench.StorageWorkbenchType.of(
                         menu -> new com.solr98.beyondintegration.feature.enchant.EnchantTableWidget(menu, menu.storage)));
+        // 存储界面工作台：附魔合并（装备槽部件；UI 见 ClientSetup）
+        com.wintercogs.beyonddimensions.api.menu.workbench.StorageWorkbenchTypes.register(
+                com.solr98.beyondintegration.feature.enchant.EnchantMergeWidget.ID,
+                com.wintercogs.beyonddimensions.api.menu.workbench.StorageWorkbenchType.of(
+                        menu -> new com.solr98.beyondintegration.feature.enchant.EnchantMergeWidget(menu, menu.storage)));
         // 注册网络魔力键（Iron's Spells 联动；同样必须在任何网络存储反序列化之前，且幂等）
         com.solr98.beyondintegration.modules.irons.ManaKeyRegistration.register();
         // 网络独立回蓝改为 BD 网络 tick 任务（NetTickTasks）

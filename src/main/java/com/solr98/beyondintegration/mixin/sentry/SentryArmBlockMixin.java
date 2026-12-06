@@ -78,6 +78,10 @@ public class SentryArmBlockMixin {
 
             boolean ok = (boolean) beyond$addAmmoBox.invoke(be, stack);
             if (ok) {
+                // 1.4 起绑定以网络 ID 为准：先写入哨戒臂的网络绑定，保证换弹能从网络补弹
+                if (be instanceof com.solr98.beyondintegration.modules.sentry.SentryNetIdAccessor acc) {
+                    acc.setSentryNetId(netId);
+                }
                 LOGGER.debug("Bound net#{} to sentry at {}", netId, pos);
                 if (!level.isClientSide && !player.isCreative()) stack.shrink(1);
             } else {

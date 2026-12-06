@@ -37,8 +37,8 @@ public class ClientConfig {
         public final ModConfigSpec.BooleanValue enchantLevelRoman;
         /** 附魔合并工作站每页候选行数（默认 5，最高 10；改动需重开界面生效） */
         public final ModConfigSpec.IntValue enchantMergeRows;
-        /** 右侧工作站切换按钮的顺序/可见集（有序枚举名列表；可隐藏或重排） */
-        public final ModConfigSpec.ConfigValue<List<? extends String>> workstationOrder;
+        /** 附魔合并底部按钮/翻页是否跟随实际可附魔项（false = 固定在每页行数位置） */
+        public final ModConfigSpec.BooleanValue enchantMergeFooterFollows;
         /** 快捷栏上方显示主网络同步状态 HUD（客户端偏好；仅同步启用时显示） */
         public final ModConfigSpec.BooleanValue showNetSyncStatus;
         /** 首次全局网络同步等待：进入世界后经过这么多 tick 才请求（默认 600 = 30 s） */
@@ -71,11 +71,9 @@ public class ClientConfig {
             enchantMergeRows = builder
                     .comment(ConfigCommentLang.comment("enchant_merge_rows"))
                     .defineInRange("enchant_merge_rows", 5, 1, 10);
-            workstationOrder = builder
-                    .comment(ConfigCommentLang.comment("workstation_order"))
-                    .defineList("workstation_order",
-                            java.util.Arrays.asList("ANVIL", "CUT", "GRIND", "SMITH", "CRAFT", "ENCHANT", "ENCHANT_MERGE"),
-                            obj -> obj instanceof String);
+            enchantMergeFooterFollows = builder
+                    .comment(ConfigCommentLang.comment("enchant_merge_footer_follows"))
+                    .define("enchant_merge_footer_follows", true);
             showNetSyncStatus = builder
                     .comment(ConfigCommentLang.comment("show_net_sync_status"))
                     .define("show_net_sync_status", false);
@@ -135,15 +133,6 @@ public class ClientConfig {
         CLIENT_SPEC.save();
     }
 
-    /** 读取右侧工作站按钮顺序/可见集（有序模式名列表） */
-    public static List<? extends String> workstationOrder() { return CLIENT.workstationOrder.get(); }
-
-    /** 写入右侧工作站按钮顺序/可见集并保存客户端配置 */
-    public static void setWorkstationOrder(List<? extends String> v) {
-        CLIENT.workstationOrder.set(v);
-        CLIENT_SPEC.save();
-    }
-
     public static void setWorkstationReturnToStorage(boolean v) {
         CLIENT.workstationReturnToStorage.set(v);
         CLIENT_SPEC.save();
@@ -151,6 +140,15 @@ public class ClientConfig {
 
     /** 读取附魔合并每页候选行数（1-10，默认 5） */
     public static int enchantMergeRows() { return CLIENT.enchantMergeRows.get(); }
+
+    /** 附魔合并底部按钮是否跟随实际可附魔项（false = 固定在每页行数位置） */
+    public static boolean enchantMergeFooterFollowsRows() { return CLIENT.enchantMergeFooterFollows.get(); }
+
+    /** 写入附魔合并底部跟随开关并保存 */
+    public static void setEnchantMergeFooterFollowsRows(boolean v) {
+        CLIENT.enchantMergeFooterFollows.set(v);
+        CLIENT_SPEC.save();
+    }
 
     /** 是否显示主网络同步状态 HUD（客户端偏好；默认关闭） */
     public static boolean showNetSyncStatus() { return CLIENT.showNetSyncStatus.get(); }

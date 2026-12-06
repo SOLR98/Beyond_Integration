@@ -1,9 +1,5 @@
 package com.solr98.beyondintegration.network;
 
-import com.solr98.beyondintegration.client.EnchantMergeClientState;
-
-import com.solr98.beyondintegration.feature.enchant.EnchantmentBookSeparatorHandler;
-
 import com.solr98.beyondintegration.feature.enchant.EnchantMergeService;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -14,7 +10,9 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * S2C：「附魔合并」页的状态（候选列表 + 网络 XP 余额）。
@@ -34,11 +32,22 @@ public record EnchantMergeStatePacket(List<EnchantMergeService.Candidate> candid
                     int n = buf.readVarInt();
                     List<EnchantMergeService.Candidate> list = new ArrayList<>(Math.max(0, n));
                     for (int i = 0; i < n; i++) {
+                        int enchId = buf.readVarInt();
+                        int current = buf.readVarInt();
+                        int max = buf.readVarInt();
+                        long books = buf.readVarLong();
+                        long cost = buf.readVarLong();
+                        boolean assume = buf.readBoolean();
+                        int levels = buf.readVarInt();
+                        Map<Integer, Integer> byLevel = new HashMap<>(Math.max(0, levels));
+                        for (int j = 0; j < levels; j++) {
+                            byLevel.put(buf.readVarInt(), buf.readVarInt());
+                        }
+                        boolean available = buf.readBoolean();
                         list.add(new EnchantMergeService.Candidate(
-                                buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
-                                buf.readVarInt(), buf.readVarInt(), buf.readBoolean()));
+                                enchId, current, max, books, cost, assume, Map.copyOf(byLevel), available));
                     }
-                    long xp = buf.readVarInt();
+                    long xp = buf.readVarLong();
                     return new EnchantMergeStatePacket(list, xp);
                 }
 
@@ -49,11 +58,17 @@ public record EnchantMergeStatePacket(List<EnchantMergeService.Candidate> candid
                         buf.writeVarInt(c.enchId());
                         buf.writeVarInt(c.current());
                         buf.writeVarInt(c.max());
-                        buf.writeVarInt((int) Math.min(c.books(), Integer.MAX_VALUE));
-                        buf.writeVarInt((int) Math.min(c.cost(), Integer.MAX_VALUE));
+                        buf.writeVarLong(c.books());
+                        buf.writeVarLong(c.cost());
                         buf.writeBoolean(c.assume());
+                        buf.writeVarInt(c.byLevel().size());
+                        for (Map.Entry<Integer, Integer> e : c.byLevel().entrySet()) {
+                            buf.writeVarInt(e.getKey());
+                            buf.writeVarInt(e.getValue());
+                        }
+                        buf.writeBoolean(c.available());
                     }
-                    buf.writeVarInt((int) Math.min(msg.xp(), Integer.MAX_VALUE));
+                    buf.writeVarLong(msg.xp());
                 }
             };
 

@@ -47,14 +47,23 @@ public class ClientSetup {
                         ManaState.clear();
                         if (ModList.get().isLoaded("tacz")) TaczAmmoCache.clear();
                     });
-            // 存储界面工作台 UI：网络附魔台（神化）
-            com.wintercogs.beyonddimensions.api.ui.storage.StorageWorkbenches.register(
-                    com.solr98.beyondintegration.feature.enchant.ApothEnchantTableWidget.ID,
-                    com.solr98.beyondintegration.client.page.ApothEnchantTableWorkbench.INSTANCE);
+            // 存储界面工作台 UI：网络附魔台（神化；仅 Apotheosis 加载时注册）
+            if (net.neoforged.fml.ModList.get().isLoaded("apotheosis")) {
+                com.wintercogs.beyonddimensions.api.ui.storage.StorageWorkbenches.register(
+                        com.solr98.beyondintegration.feature.enchant.ApothEnchantTableWidget.ID,
+                        com.solr98.beyondintegration.client.page.ApothEnchantTableWorkbench.INSTANCE);
+            }
             // 存储界面工作台 UI：网络附魔台（菜单侧类型在 BeyondIntegration.commonSetup 注册）
             com.wintercogs.beyonddimensions.api.ui.storage.StorageWorkbenches.register(
                     com.solr98.beyondintegration.feature.enchant.EnchantTableWidget.ID,
                     com.solr98.beyondintegration.client.page.EnchantTableWorkbench.INSTANCE);
+            // 存储界面工作台 UI + 右侧面板：附魔合并
+            com.wintercogs.beyonddimensions.api.ui.storage.StorageWorkbenches.register(
+                    com.solr98.beyondintegration.feature.enchant.EnchantMergeWidget.ID,
+                    com.solr98.beyondintegration.client.page.EnchantMergeWorkbenchUi.INSTANCE);
+            com.wintercogs.beyonddimensions.api.ui.storage.StorageSidePanels.register(
+                    com.solr98.beyondintegration.client.page.EnchantMergeSidePanel.ID,
+                    com.solr98.beyondintegration.client.page.EnchantMergeSidePanel.INSTANCE);
             // 网络通道过滤界面（BD 0.8.3 未提供，BI 自带）的屏幕注册见 onRegisterMenuScreens
             // JEI 点击取物（Shift+左/右键从主网络取物）；
             // JeiExtractInputHandler 的签名引用 mezz.jei.*，未装 JEI 时不能加载该类。
@@ -72,7 +81,7 @@ public class ClientSetup {
                     (net.neoforged.neoforge.client.event.ScreenEvent.Init.Post e) -> {
                         if (e.getScreen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> screen
                                 && screen.getMenu() instanceof com.wintercogs.beyonddimensions.common.menu.NetFeederMenu) {
-                            com.solr98.beyondintegration.client.FeederThirstClientState.reset();
+                            FeederThirstClientState.reset();
                             com.solr98.beyondintegration.client.page.FeederThirstPage.INSTANCE.requestCurrent();
                         }
                     });
