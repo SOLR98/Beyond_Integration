@@ -78,12 +78,12 @@ public class MixinPlugin implements IMixinConfigPlugin {
             return isTaczBaseMixin(mixinClassName);
         }
         if (targetClassName.startsWith("com.mafuyu404.taczaddon.")) {
-            // taczaddon 自 1.1.8.1 起大幅重构；接受 1.1.8.1 起的所有版本
-            // （1.1.8.1 / 1.1.8.1-hotfix* / 1.1.8.2 等），旧版 1.1.8 不注入
-            return modList.isLoaded("taczaddon")
-                    && modList.getModContainerById("taczaddon")
+            // taczaddon 1.1.8.1+ / 1.2.x；目标类不存在（版本包路径不同）时安全跳过
+            if (!modList.isLoaded("taczaddon")) return false;
+            if (!modList.getModContainerById("taczaddon")
                     .map(c -> isTaczAddonCompatible(c.getModInfo().getVersion().toString()))
-                    .orElse(false);
+                    .orElse(false)) return false;
+            return classExists(targetClassName);
         }
         if (targetClassName.startsWith("io.redspace.ironsspellbooks.")) {
             return modList.isLoaded("irons_spellbooks");
@@ -143,7 +143,13 @@ public class MixinPlugin implements IMixinConfigPlugin {
     private static boolean isTaczAddonCompatible(String version) {
         if (version == null || version.isEmpty()) return false;
         return version.startsWith("1.1.8-fix")
-                || version.matches("1\\.1\\.8\\.[0-9]+.*");
+                || version.matches("1\\.1\\.8\\.[0-9]+.*")
+                || version.matches("1\\.2\\.[0-9]+.*");
+    }
+
+    /** 目标类是否存在（不触发类加载；新旧 taczaddon 包路径不同时安全跳过）。 */
+    private static boolean classExists(String className) {
+        return MixinPlugin.class.getClassLoader().getResource(className.replace('.', '/') + ".class") != null;
     }
 
     /** TACZ 核心类资源路径（用于不加载类的前提下探测 API 版本）。 */

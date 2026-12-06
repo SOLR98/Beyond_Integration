@@ -22,7 +22,7 @@ import java.util.List;
  * getPlayerIngredientCount RETURN 叠加网络数量生效。
  * 顺序无关：无论 Mixin 应用顺序，addon 的替换行为都依赖该数据源。
  */
-@Mixin(targets = "com.mafuyu404.taczaddon.client.GunSmithExternalSourceState", remap = false)
+@Mixin(targets = "com.mafuyu404.taczaddon.client.gunsmith.GunSmithExternalSourceState", remap = false)
 public abstract class TaczaddonIngredientCountMixin {
 
     /** 网络模式下隐藏 addon 外部容器来源（模式互斥：网络模式只用背包+网络） */
