@@ -298,7 +298,9 @@ dependencies {
     implementation fg.deobf("curse.maven:thunderbolt-core-1631756:9131969")
     implementation fg.deobf("maven.modrinth:vtvveeqA:E4ejDjYy")
 
-    implementation fg.deobf("curse.maven:tacz-unidict-1305429:8147682")
+    // tacz_unidict：改用 GitHub(Scarasol/Tacz-Unidict) 源码本地构建产物 libs/tacz_unidict-2.0.3.jar，
+    // 规避 Curse 修复版审核延迟。flatDir + fg.deobf 处理 SRG→official 重映射。
+    implementation fg.deobf("tacz_unidict:tacz_unidict:2.0.3")
     implementation fg.deobf("curse.maven:appleskin-248787:4770828")
     implementation fg.deobf("curse.maven:thirst-was-taken-679270:6660408")
     implementation fg.deobf("curse.maven:thirst-was-reclaimed-884742:8852255")
