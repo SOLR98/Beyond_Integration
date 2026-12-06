@@ -4,8 +4,8 @@ on:
   push:
     branches:
       - 0.8-1.21.1-neoforge
-      - 'feat/**'
-      - 'fix/**'
+    paths:
+      - gradle.properties
   pull_request:
     branches:
       - 0.8-1.21.1-neoforge
@@ -19,7 +19,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  version:
+    name: Check mod_version
+    runs-on: ubuntu-latest
+    outputs:
+      updated: ${{ steps.check.outputs.updated }}
+      new_version: ${{ steps.check.outputs.new_version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Detect mod_version change
+        id: check
+        run: |
+          new=$(grep -m1 '^mod_version=' gradle.properties | cut -d= -f2-)
+          old=$(git show HEAD~1:gradle.properties 2>/dev/null | grep -m1 '^mod_version=' | cut -d= -f2- || true)
+          echo "new_version=$new" >> "$GITHUB_OUTPUT"
+          if [ -n "$old" ] && [ "$old" = "$new" ]; then
+            echo "updated=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "updated=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "mod_version: '$old' -> '$new'"
+
   build:
+    needs: version
+    if: needs.version.outputs.updated == 'true' || github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 90
 
@@ -49,6 +76,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: beyond-integration-0.8.1.21.1-neoforge
+          name: beyond-integration-0.8.1.21.1-neoforge-${{ needs.version.outputs.new_version }}
           path: build/libs/*.jar
           if-no-files-found: warn
