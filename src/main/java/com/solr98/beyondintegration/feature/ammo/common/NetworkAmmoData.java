@@ -9,7 +9,7 @@ import org.slf4j.Logger;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import com.solr98.beyondintegration.feature.charm.PotionCharmMode;
+import com.solr98.beyondintegration.modules.apoth.PotionCharmMode;
 import com.solr98.beyondintegration.handler.NetworkDataStore;
 import com.solr98.beyondintegration.mixin.DimensionsNetMixin;
 

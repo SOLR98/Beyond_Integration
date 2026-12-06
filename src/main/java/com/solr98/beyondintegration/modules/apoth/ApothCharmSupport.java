@@ -1,4 +1,4 @@
-package com.solr98.beyondintegration.modules.apoth.feature.charm;
+package com.solr98.beyondintegration.modules.apoth;
 
 import com.solr98.beyondintegration.core.util.ItemNbt;
 

@@ -1,8 +1,7 @@
-package com.solr98.beyondintegration.feature.charm;
+package com.solr98.beyondintegration.modules.apoth;
 
 import com.solr98.beyondintegration.core.util.ItemNbt;
 
-import com.solr98.beyondintegration.modules.apoth.feature.charm.ApothCharmSupport;
 
 import com.solr98.beyondintegration.CommandConfig;
 import com.solr98.beyondintegration.core.subscribe.BdSubscriptionHub;

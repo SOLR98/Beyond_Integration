@@ -1,7 +1,7 @@
 package com.solr98.beyondintegration.network;
 
-import com.solr98.beyondintegration.feature.charm.NetworkPotionCharmHandler;
-import com.solr98.beyondintegration.feature.charm.PotionCharmMode;
+import com.solr98.beyondintegration.modules.apoth.NetworkPotionCharmHandler;
+import com.solr98.beyondintegration.modules.apoth.PotionCharmMode;
 import com.solr98.beyondintegration.handler.NetMenuResolver;
 import com.solr98.beyondintegration.handler.PotionCharmAccessor;
 import com.solr98.beyondintegration.feature.ammo.common.NetworkAmmoData;

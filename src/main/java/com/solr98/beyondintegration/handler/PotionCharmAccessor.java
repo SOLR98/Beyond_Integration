@@ -1,7 +1,7 @@
 package com.solr98.beyondintegration.handler;
 
 import com.solr98.beyondintegration.mixin.DimensionsNetMixin;
-import com.solr98.beyondintegration.feature.charm.PotionCharmMode;
+import com.solr98.beyondintegration.modules.apoth.PotionCharmMode;
 
 /**
  * 网络药水护符"生效目标"访问器接口。

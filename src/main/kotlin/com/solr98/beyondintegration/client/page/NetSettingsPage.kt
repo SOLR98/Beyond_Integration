@@ -15,7 +15,7 @@ import com.solr98.beyondintegration.client.ClientMenuNet
 import com.solr98.beyondintegration.client.EnergyChargeState
 import com.solr98.beyondintegration.client.EnchantSeparationState
 import com.solr98.beyondintegration.client.PotionCharmState
-import com.solr98.beyondintegration.feature.charm.PotionCharmMode
+import com.solr98.beyondintegration.modules.apoth.PotionCharmMode
 import com.solr98.beyondintegration.network.CyclePotionCharmModePacket
 import com.solr98.beyondintegration.network.PacketHandler
 import com.solr98.beyondintegration.network.RequestEnergyChargePacket
