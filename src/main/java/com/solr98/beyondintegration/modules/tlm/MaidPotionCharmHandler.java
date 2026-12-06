@@ -3,7 +3,7 @@ package com.solr98.beyondintegration.modules.tlm;
 import com.github.tartaricacid.touhoulittlemaid.api.event.MaidTickEvent;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.solr98.beyondintegration.CommandConfig;
-import com.solr98.beyondintegration.feature.charm.NetworkPotionCharmHandler;
+import com.solr98.beyondintegration.modules.apoth.NetworkPotionCharmHandler;
 import com.wintercogs.beyonddimensions.api.dimensionnet.DimensionsNet;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
@@ -26,7 +26,7 @@ public class MaidPotionCharmHandler {
 
         DimensionsNet net = MaidNetworkHelper.findTerminal(maid);
         if (net == null) return;
-        if (!com.solr98.beyondintegration.feature.charm.PotionCharmMode
+        if (!com.solr98.beyondintegration.modules.apoth.PotionCharmMode
                 .of(NetworkPotionCharmHandler.getMode(net)).affectsMaids()) return;
         NetworkPotionCharmHandler.applyToEntity(net, maid);
     }

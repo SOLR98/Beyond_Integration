@@ -1,4 +1,4 @@
-package com.solr98.beyondintegration.modules.apoth.feature.charm;
+package com.solr98.beyondintegration.modules.apoth;
 
 import dev.shadowsoffire.apotheosis.potion.PotionCharmItem;
 import net.minecraft.world.effect.MobEffectInstance;

@@ -1,4 +1,4 @@
-package com.solr98.beyondintegration.feature.charm;
+package com.solr98.beyondintegration.modules.apoth;
 
 import java.util.Locale;
 
