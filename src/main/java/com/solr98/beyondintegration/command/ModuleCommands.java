@@ -1,6 +1,5 @@
 package com.solr98.beyondintegration.command;
 
-import com.solr98.beyondintegration.api.ModuleCommand;
 import com.solr98.beyondintegration.command.apoth.ApothCommands;
 import com.solr98.beyondintegration.command.tacz.TaczCommands;
 

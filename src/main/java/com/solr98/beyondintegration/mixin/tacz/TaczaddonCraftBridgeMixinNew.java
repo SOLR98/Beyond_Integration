@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * MixinPlugin 按目标类是否含 {@code request} 方法与旧版 Mixin 二选一。
  */
 @Pseudo
-@Mixin(targets = "com.mafuyu404.taczaddon.gunsmith.client.GunSmithCraftBridgeState", remap = false)
+@Mixin(targets = "com.mafuyu404.taczaddon.client.gunsmith.GunSmithCraftBridgeState", remap = false)
 public abstract class TaczaddonCraftBridgeMixinNew {
 
     @Inject(method = "request", at = @At("HEAD"), cancellable = true, remap = false)

@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * 这里注入 addon 点击流程的唯一发包入口 {@code GunSmithCraftBridgeState.requestCraft}
  * （HEAD cancellable），网络模式下改发本模组 TaczCraftPacket 并取消 addon 发包 —— 与实际包装顺序无关。
  */
-@Mixin(targets = "com.mafuyu404.taczaddon.client.GunSmithCraftBridgeState", remap = false)
+@Mixin(targets = "com.mafuyu404.taczaddon.client.gunsmith.GunSmithCraftBridgeState", remap = false)
 public abstract class TaczaddonCraftBridgeMixin {
 
     @Inject(method = "requestCraft", at = @At("HEAD"), cancellable = true, remap = false)

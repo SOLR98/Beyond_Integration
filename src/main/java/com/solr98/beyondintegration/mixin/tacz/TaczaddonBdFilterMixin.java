@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  *
  * 未安装 taczaddon 时注入点不存在（MixinPlugin 条件过滤）。
  */
-@Mixin(targets = "com.mafuyu404.taczaddon.init.crafting.ContainerItemSource", remap = false)
+@Mixin(targets = "com.mafuyu404.taczaddon.storage.ContainerItemSource", remap = false)
 public abstract class TaczaddonBdFilterMixin {
 
     @Redirect(method = "detectBackend",

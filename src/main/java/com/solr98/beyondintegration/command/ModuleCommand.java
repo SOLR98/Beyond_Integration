@@ -1,4 +1,4 @@
-package com.solr98.beyondintegration.api;
+package com.solr98.beyondintegration.command;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandBuildContext;

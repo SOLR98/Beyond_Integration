@@ -1,7 +1,7 @@
 package com.solr98.beyondintegration.command.tacz;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.solr98.beyondintegration.api.ModuleCommand;
+import com.solr98.beyondintegration.command.ModuleCommand;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;

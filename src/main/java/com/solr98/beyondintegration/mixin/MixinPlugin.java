@@ -100,6 +100,7 @@ public class MixinPlugin implements IMixinConfigPlugin {
                     .map(c -> isTaczAddonCompatible(c.getModInfo().getVersion().toString()))
                     .orElse(false)) return false;
             // 合成桥：旧移植 requestCraft / 1.2.0 的 request，按目标类实际方法二选一
+            if (!classExists(targetClassName)) return false;
             String simple = mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1);
             if ("TaczaddonCraftBridgeMixin".equals(simple)) return hasMethod(targetClassName, "requestCraft");
             if ("TaczaddonCraftBridgeMixinNew".equals(simple)) return hasMethod(targetClassName, "request");
@@ -167,7 +168,13 @@ public class MixinPlugin implements IMixinConfigPlugin {
     private static boolean isTaczAddonCompatible(String version) {
         if (version == null || version.isEmpty()) return false;
         return version.startsWith("1.1.8-fix")
-                || version.matches("1\\.1\\.8\\.[0-9]+.*");
+                || version.matches("1\\.1\\.8\\.[0-9]+.*")
+                || version.matches("1\\.2\\.[0-9]+.*");
+    }
+
+    /** 目标类是否存在（不触发类加载；新旧 taczaddon 包路径不同时安全跳过）。 */
+    private static boolean classExists(String className) {
+        return MixinPlugin.class.getClassLoader().getResource(className.replace('.', '/') + ".class") != null;
     }
 
     /** TACZ 核心类资源路径（用于不加载类的前提下探测 API 版本）。 */

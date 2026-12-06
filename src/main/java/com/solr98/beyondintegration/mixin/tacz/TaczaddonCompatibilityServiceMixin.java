@@ -1,7 +1,7 @@
 package com.solr98.beyondintegration.mixin.tacz;
 
 import com.mafuyu404.taczaddon.compat.tacz.api.TaczGunSmithScreenAccess;
-import com.mafuyu404.taczaddon.client.GunSmithCompatibilityService;
+import com.mafuyu404.taczaddon.client.gunsmith.GunSmithCompatibilityService;
 import com.solr98.beyondintegration.client.NetworkItemCache;
 import com.tacz.guns.crafting.GunSmithTableRecipe;
 import it.unimi.dsi.fastutil.ints.Int2IntArrayMap;
