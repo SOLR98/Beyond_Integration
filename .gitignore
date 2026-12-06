@@ -33,3 +33,10 @@ runclient-*.txt
 # IDE
 .idea/
 *.iml
+
+# 本地构建产物
+.kotlin/
+hs_err_pid*
+replay_pid*
+runclient-*
+src.zip
