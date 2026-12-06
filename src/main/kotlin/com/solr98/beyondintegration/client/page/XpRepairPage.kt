@@ -32,6 +32,7 @@ import com.wintercogs.beyonddimensions.client.ui.kit.SIDE_RAIL_WIDTH
 import com.wintercogs.beyonddimensions.client.ui.base.tr
 import com.wintercogs.beyonddimensions.client.ui.kit.BdNumberEditor
 import com.wintercogs.beyonddimensions.common.menu.XpExchangeMenu
+import dev.compixel.host.gameState
 import net.minecraft.network.chat.Component
 
 /** 页面状态：经验棒自动修复的全部设置（来自服务端下发的权威值）。 */
@@ -62,7 +63,7 @@ data class XpRepairState(
  * `RequestXpRepairPacket` 打开界面时请求一次、`SetXpRepairPacket` 全量提交、
  * `XpRepairStatePacket` 回推权威值到 [XpRepairClientState]。
  */
-object XpRepairPage : BdPage<XpExchangeMenu, XpRepairState, Unit> {
+object XpRepairPage : BdPage<XpExchangeMenu> {
 
     /** 内容区宽度：与主页面同宽（窗口宽去掉左侧页签竖条）。 */
     private const val PAGE_WIDTH = SLOT_WINDOW_WIDTH - SIDE_RAIL_WIDTH
@@ -86,7 +87,7 @@ object XpRepairPage : BdPage<XpExchangeMenu, XpRepairState, Unit> {
     override fun size(context: BdPageContext<XpExchangeMenu>): BdPageSize =
         BdPageSize.Content(maxWidth = PAGE_WIDTH)
 
-    override fun snapshot(context: BdPageContext<XpExchangeMenu>): XpRepairState {
+    fun readState(context: BdPageContext<XpExchangeMenu>): XpRepairState {
         val tiers = XpRepairClientState.tiers()
         return XpRepairState(
             repairAllowed = XpRepairClientState.repairAllowed(),
@@ -109,7 +110,8 @@ object XpRepairPage : BdPage<XpExchangeMenu, XpRepairState, Unit> {
     }
 
     @Composable
-    override fun ColumnScope.Content(state: XpRepairState, scope: BdPageScope<Unit>) {
+    override fun ColumnScope.Content(context: BdPageContext<XpExchangeMenu>, scope: BdPageScope) {
+        val state by gameState { readState(context) }
         // 本地即时值：点击立即反映，服务端回推后按新快照重建
         var enabledVal by remember(state.enabled) { mutableStateOf(state.enabled) }
         var tierIndex by remember(state.tierIndex) { mutableStateOf(state.tierIndex) }

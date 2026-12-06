@@ -32,6 +32,7 @@ import com.wintercogs.beyonddimensions.client.ui.kit.BdSettingRow
 import com.wintercogs.beyonddimensions.client.ui.kit.BdToggle
 import com.wintercogs.beyonddimensions.client.ui.kit.SIDE_RAIL_WIDTH
 import com.wintercogs.beyonddimensions.common.menu.DimensionsNetMenu
+import dev.compixel.host.gameState
 import dev.compixel.ui.ore.button.OreButton
 import dev.compixel.ui.ore.button.OreButtonStyle
 import dev.compixel.ui.ore.button.OreIconButton
@@ -53,7 +54,7 @@ import net.minecraft.network.chat.Component
  * <p>窗口比常规页更宽（`SLOT_WINDOW_WIDTH * 2`），并且含多个控件的行都用 `BdChoiceSetting`
  * 让控件独占一行，避免把左侧标题/说明挤成多行。
  */
-object ComponentGalleryPage : BdPage<DimensionsNetMenu, Unit, Unit> {
+object ComponentGalleryPage : BdPage<DimensionsNetMenu> {
 
     /** 调试页用双倍槽宽，方便一行放下多个按钮。 */
     private const val PAGE_WIDTH = SLOT_WINDOW_WIDTH * 2 - SIDE_RAIL_WIDTH
@@ -77,10 +78,8 @@ object ComponentGalleryPage : BdPage<DimensionsNetMenu, Unit, Unit> {
     override fun size(context: BdPageContext<DimensionsNetMenu>): BdPageSize =
         BdPageSize.Content(maxWidth = PAGE_WIDTH)
 
-    override fun snapshot(context: BdPageContext<DimensionsNetMenu>) {}
-
     @Composable
-    override fun ColumnScope.Content(state: Unit, scope: BdPageScope<Unit>) {
+    override fun ColumnScope.Content(context: BdPageContext<DimensionsNetMenu>, scope: BdPageScope) {
         var toggle by remember { mutableStateOf(true) }
         var chipActive by remember { mutableStateOf(false) }
         var segmented by remember { mutableStateOf(0) }

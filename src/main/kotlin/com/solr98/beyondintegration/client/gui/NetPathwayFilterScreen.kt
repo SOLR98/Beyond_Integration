@@ -3,6 +3,8 @@
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import dev.compixel.host.gameState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.solr98.beyondintegration.common.menu.NetPathwayFilterMenu
@@ -55,7 +57,7 @@ sealed interface NetPathwayFilterAction {
  * 资源同步（`BDMenuResources`）对 `isOrdered()` 的槽自动生效。
  */
 class NetPathwayFilterScreen(menu: NetPathwayFilterMenu, inventory: Inventory, title: Component) :
-    BdInventoryScreen<NetPathwayFilterMenu, NetPathwayFilterState, NetPathwayFilterAction>(menu, title) {
+    BdInventoryScreen<NetPathwayFilterMenu>(menu, title) {
 
     /** 窗口标题栏图标：网络通道方块。 */
     private val icon = ItemIcon.snapshot(ItemStack(BDBlocks.NET_PATHWAY.get()))
@@ -69,20 +71,21 @@ class NetPathwayFilterScreen(menu: NetPathwayFilterMenu, inventory: Inventory, t
     private val onLabel = tr("gui.beyond_integration.net_pathway.on")
     private val offLabel = tr("gui.beyond_integration.net_pathway.off")
 
-    override fun snapshot() = NetPathwayFilterState(
+    fun readState() = NetPathwayFilterState(
         container.filterEnabled(),
         container.onlyInput(),
         container.fuzzy(),
     )
 
-    override fun handle(action: NetPathwayFilterAction) {
+    fun handle(action: NetPathwayFilterAction) {
         if (action is NetPathwayFilterAction.Toggle) {
             container.requestToggle(action.index, action.value)
         }
     }
 
     @Composable
-    override fun Content(state: NetPathwayFilterState, slots: ComposeMenuSlots<NetPathwayFilterMenu>) {
+    override fun Content(slots: ComposeMenuSlots<NetPathwayFilterMenu>) {
+        val state by gameState { readState() }
         val page = rememberPageSelection()
         BdScreenFrame {
             BdTabbedWindow(
@@ -101,19 +104,19 @@ class NetPathwayFilterScreen(menu: NetPathwayFilterMenu, inventory: Inventory, t
                     BdSettingRow(
                         tr("gui.beyond_integration.net_pathway.filter", if (state.filterEnabled) onLabel else offLabel),
                         control = {
-                            BdToggle(state.filterEnabled, { on -> send(NetPathwayFilterAction.Toggle(0, on)) })
+                            BdToggle(state.filterEnabled, { on -> gameThread.post { handle(NetPathwayFilterAction.Toggle(0, on)) } })
                         },
                     )
                     BdSettingRow(
                         tr("gui.beyond_integration.net_pathway.only_input", if (state.onlyInput) onLabel else offLabel),
                         control = {
-                            BdToggle(state.onlyInput, { on -> send(NetPathwayFilterAction.Toggle(1, on)) })
+                            BdToggle(state.onlyInput, { on -> gameThread.post { handle(NetPathwayFilterAction.Toggle(1, on)) } })
                         },
                     )
                     BdSettingRow(
                         tr("gui.beyond_integration.net_pathway.fuzzy", if (state.fuzzy) onLabel else offLabel),
                         control = {
-                            BdToggle(state.fuzzy, { on -> send(NetPathwayFilterAction.Toggle(2, on)) })
+                            BdToggle(state.fuzzy, { on -> gameThread.post { handle(NetPathwayFilterAction.Toggle(2, on)) } })
                         },
                     )
 

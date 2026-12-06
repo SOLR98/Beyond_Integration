@@ -32,7 +32,7 @@ public abstract class TaczaddonGunSmithScreenMixin {
         if (netMode == beyond$lastNetMode) return;
         beyond$lastNetMode = netMode;
         if (!netMode) return;
-        if (this instanceof com.mafuyu404.taczaddon.init.VirtualContainerLoader loader) {
+        if (this instanceof com.mafuyu404.taczaddon.inventory.client.VirtualContainerLoader loader) {
             loader.taczaddon$setVirtualContainer(new ArrayList<>());
         }
     }

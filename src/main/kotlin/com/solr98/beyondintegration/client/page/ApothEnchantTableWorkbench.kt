@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import dev.compixel.host.gameState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -151,7 +152,7 @@ sealed interface ApothEnchantAction {
  * <p>与普通附魔台相同：装备槽 + 燃料槽 + 三档候选；额外提供 eterna / quanta / arcana 三个参数，
  * 通过 `Actions` 行的「参数」按钮打开 Popup 滑条调整（Popup 不受工作区 173×76 裁剪）。
  */
-object ApothEnchantTableWorkbench : StorageWorkbench<ApothEnchantState, ApothEnchantAction> {
+object ApothEnchantTableWorkbench : StorageWorkbench {
 
     private const val WIDTH = StorageWorkbenches.MAX_WIDTH
 
@@ -161,7 +162,7 @@ object ApothEnchantTableWorkbench : StorageWorkbench<ApothEnchantState, ApothEnc
     override fun size(context: StorageWorkbenchContext): StorageWorkbenchSize =
         StorageWorkbenchSize(WIDTH, 68)
 
-    override fun snapshot(context: StorageWorkbenchContext): ApothEnchantState {
+    fun readState(context: StorageWorkbenchContext): ApothEnchantState {
         val widget = context.menu.widget(ApothEnchantTableWidget::class.java)
             ?: return ApothEnchantState(0, 1, emptyList(), 0, 0, 0, false, WorkbenchClearText())
         val rows = ArrayList<ApothEnchantRow>(3)
@@ -238,7 +239,7 @@ object ApothEnchantTableWorkbench : StorageWorkbench<ApothEnchantState, ApothEnc
     /** 旧版神化附魔台的 3D 书本（原生绘制，动画与原版附魔台一致）。 */
     private fun createBookIcon(anim: BookAnim): ItemIcon = createEnchantBookIcon(anim)
 
-    override fun handle(context: StorageWorkbenchContext, action: ApothEnchantAction) {
+    fun handle(context: StorageWorkbenchContext, action: ApothEnchantAction) {
         when (action) {
             is ApothEnchantAction.Enchant -> context.request(ApothEnchantTableWidget.ENCHANT, action.slot)
             is ApothEnchantAction.Stats -> context.request(
@@ -263,7 +264,9 @@ object ApothEnchantTableWorkbench : StorageWorkbench<ApothEnchantState, ApothEnc
 
     @Composable
     @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
-    override fun Actions(state: ApothEnchantState, scope: StorageWorkbenchScope<ApothEnchantAction>) {
+    override fun Actions(context: StorageWorkbenchContext, scope: StorageWorkbenchScope) {
+        val state by gameState { readState(context) }
+        val send: (ApothEnchantAction) -> Unit = { action -> scope.gameThread.post { handle(context, action) } }
         var open by remember { mutableStateOf(false) }
         var filterOpen by remember { mutableStateOf(false) }
         var leftPage by remember { mutableStateOf(0) }
@@ -280,7 +283,7 @@ object ApothEnchantTableWorkbench : StorageWorkbench<ApothEnchantState, ApothEnc
         BdGlyphButton(
         BdIcons.ToStorage,
         tr("beyond_integration.workbench.apoth_enchant_table.sacrifice"),
-        { scope.send(ApothEnchantAction.Sacrifice) },
+        { send(ApothEnchantAction.Sacrifice) },
         size = 11.dp,
         )
         }
@@ -293,24 +296,24 @@ object ApothEnchantTableWorkbench : StorageWorkbench<ApothEnchantState, ApothEnc
             size = 11.dp,
         )
         Spacer(Modifier.width(2.dp))
-        WorkbenchClearButtons(state.clear) { scope.send(ApothEnchantAction.Clear(it)) }
+        WorkbenchClearButtons(state.clear) { send(ApothEnchantAction.Clear(it)) }
         if (open) {
             BdPopover(onDismissRequest = { open = false }) {
                 StatsRow("beyond_integration.workbench.apoth_enchant_table.eterna", state.eterna, state.maxEterna) { v ->
-                    scope.send(ApothEnchantAction.Stats(v, state.quanta, state.arcana, state.stable))
+                    send(ApothEnchantAction.Stats(v, state.quanta, state.arcana, state.stable))
                 }
                 StatsRow("beyond_integration.workbench.apoth_enchant_table.quanta", state.quanta, state.maxQuanta) { v ->
-                    scope.send(ApothEnchantAction.Stats(state.eterna, v, state.arcana, state.stable))
+                    send(ApothEnchantAction.Stats(state.eterna, v, state.arcana, state.stable))
                 }
                 StatsRow("beyond_integration.workbench.apoth_enchant_table.arcana", state.arcana, state.maxArcana) { v ->
-                    scope.send(ApothEnchantAction.Stats(state.eterna, state.quanta, v, state.stable))
+                    send(ApothEnchantAction.Stats(state.eterna, state.quanta, v, state.stable))
                 }
                 BdSettingRow(tr("beyond_integration.workbench.apoth_enchant_table.stability"),
                     tr(if (state.maxStable) "beyond_integration.workbench.apoth_enchant_table.stability.desc.available"
                        else "beyond_integration.workbench.apoth_enchant_table.stability.desc.locked")) {
                     BdToggle(state.stable && state.maxStable,
                         onCheckedChange = { on ->
-                            if (state.maxStable) scope.send(ApothEnchantAction.Stats(
+                            if (state.maxStable) send(ApothEnchantAction.Stats(
                                 state.eterna, state.quanta, state.arcana, on))
                         })
                 }
@@ -321,7 +324,7 @@ object ApothEnchantTableWorkbench : StorageWorkbench<ApothEnchantState, ApothEnc
                         state.filteredCount,
                     ).string,
                 ) {
-                    BdToggle(state.filterEnabled, onCheckedChange = { scope.send(ApothEnchantAction.ToggleFilter) })
+                    BdToggle(state.filterEnabled, onCheckedChange = { send(ApothEnchantAction.ToggleFilter) })
                 }
             }
         }
@@ -362,7 +365,7 @@ object ApothEnchantTableWorkbench : StorageWorkbench<ApothEnchantState, ApothEnc
                                 val f = state.filteredEnchants[i]
                                 Row(
                                     Modifier.fillMaxWidth().height(SLOT_PITCH.dp)
-                                        .clickable { scope.send(ApothEnchantAction.RemoveFilter(f.id)) },
+                                        .clickable { send(ApothEnchantAction.RemoveFilter(f.id)) },
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     OreText(
@@ -398,7 +401,7 @@ object ApothEnchantTableWorkbench : StorageWorkbench<ApothEnchantState, ApothEnc
                             val a = addable[i]
                             Row(
                                 Modifier.fillMaxWidth().height(SLOT_PITCH.dp)
-                                    .clickable { scope.send(ApothEnchantAction.AddFilter(a.id)) },
+                                    .clickable { send(ApothEnchantAction.AddFilter(a.id)) },
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 OreText(
@@ -530,7 +533,9 @@ private fun SacrificeStatLine(labelKey: String, cur: Int, next: Int) {
     }
 
     @Composable
-    override fun Content(state: ApothEnchantState, scope: StorageWorkbenchScope<ApothEnchantAction>) {
+    override fun Content(context: StorageWorkbenchContext, scope: StorageWorkbenchScope) {
+        val state by gameState { readState(context) }
+        val send: (ApothEnchantAction) -> Unit = { action -> scope.gameThread.post { handle(context, action) } }
         val colors = Bd.colors
         var infoOpen by remember { mutableStateOf(false) }
         Row(Modifier.width(WIDTH.dp)) {
@@ -576,7 +581,7 @@ private fun SacrificeStatLine(labelKey: String, cur: Int, next: Int) {
                     BdGlyphButton(
                         BdIcons.Refresh,
                         tr("beyond_integration.workbench.enchant_table.refresh"),
-                        { scope.send(ApothEnchantAction.Refresh) },
+                        { send(ApothEnchantAction.Refresh) },
                         enabled = state.refreshEnabled,
                         size = 11.dp,
                     )
@@ -584,7 +589,7 @@ private fun SacrificeStatLine(labelKey: String, cur: Int, next: Int) {
                     BdGlyphButton(
                         BdIcons.ToStorage,
                         tr("beyond_integration.workbench.apoth_enchant_table.separation"),
-                        { scope.send(ApothEnchantAction.Separate) },
+                        { send(ApothEnchantAction.Separate) },
                         size = 11.dp,
                     )
                 }
@@ -671,7 +676,7 @@ private fun SacrificeStatLine(labelKey: String, cur: Int, next: Int) {
                                 Modifier.fillMaxWidth().height(SLOT_PITCH.dp)
                                     .hoverable(interaction)
                                     .background(if (hovered) colors[BdColors.accentSoft] else Color.Transparent)
-                                    .clickable { scope.send(ApothEnchantAction.Enchant(row.slot)) },
+                                    .clickable { send(ApothEnchantAction.Enchant(row.slot)) },
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 BdIcon(ENCHANT_RUNE_ICON, color = colors[BdColors.accentDeep])
@@ -719,7 +724,7 @@ private fun SacrificeStatLine(labelKey: String, cur: Int, next: Int) {
                         state.filteredCount,
                     ).string,
                 ) {
-                    BdToggle(state.filterEnabled, onCheckedChange = { scope.send(ApothEnchantAction.ToggleFilter) })
+                    BdToggle(state.filterEnabled, onCheckedChange = { send(ApothEnchantAction.ToggleFilter) })
                 }
             }
         }

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import dev.compixel.host.gameState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -87,7 +88,7 @@ sealed interface EnchantTableAction {
  * 「网络附魔台」工作台（普通/原版规则，嵌入存储界面工作区）。
  * <p>布局与神化版一致：书本 + 装备/燃料槽同排 + 预览/刷新/附魔分离按钮 + 右侧三档候选（悬停预览）。
  */
-object EnchantTableWorkbench : StorageWorkbench<EnchantTableState, EnchantTableAction> {
+object EnchantTableWorkbench : StorageWorkbench {
 
     private const val WIDTH = StorageWorkbenches.MAX_WIDTH
 
@@ -97,7 +98,7 @@ object EnchantTableWorkbench : StorageWorkbench<EnchantTableState, EnchantTableA
     override fun size(context: StorageWorkbenchContext): StorageWorkbenchSize =
         StorageWorkbenchSize(WIDTH, 68)
 
-    override fun snapshot(context: StorageWorkbenchContext): EnchantTableState {
+    fun readState(context: StorageWorkbenchContext): EnchantTableState {
         val widget = context.menu.widget(EnchantTableWidget::class.java)
             ?: return EnchantTableState(0, 1, emptyList(), false, WorkbenchClearText())
         val rows = ArrayList<EnchantTableRow>(3)
@@ -131,7 +132,7 @@ object EnchantTableWorkbench : StorageWorkbench<EnchantTableState, EnchantTableA
         )
     }
 
-    override fun handle(context: StorageWorkbenchContext, action: EnchantTableAction) {
+    fun handle(context: StorageWorkbenchContext, action: EnchantTableAction) {
         when (action) {
             is EnchantTableAction.Enchant -> context.request(EnchantTableWidget.ENCHANT, action.slot)
             EnchantTableAction.Refresh -> context.request(EnchantTableWidget.REFRESH, false)
@@ -143,12 +144,14 @@ object EnchantTableWorkbench : StorageWorkbench<EnchantTableState, EnchantTableA
     }
 
     @Composable
-    override fun Actions(state: EnchantTableState, scope: StorageWorkbenchScope<EnchantTableAction>) {
-        WorkbenchClearButtons(state.clear) { scope.send(EnchantTableAction.Clear(it)) }
+    override fun Actions(context: StorageWorkbenchContext, scope: StorageWorkbenchScope) {
+        val state by gameState { readState(context) }
+        WorkbenchClearButtons(state.clear) { scope.gameThread.post { handle(context, EnchantTableAction.Clear(it)) } }
     }
 
     @Composable
-    override fun Content(state: EnchantTableState, scope: StorageWorkbenchScope<EnchantTableAction>) {
+    override fun Content(context: StorageWorkbenchContext, scope: StorageWorkbenchScope) {
+        val state by gameState { readState(context) }
         val colors = Bd.colors
         Row(Modifier.width(WIDTH.dp)) {
             // 左列：书本 + 装备/燃料槽同一行 + 预览/刷新/附魔分离按钮
@@ -173,7 +176,7 @@ object EnchantTableWorkbench : StorageWorkbench<EnchantTableState, EnchantTableA
                     BdGlyphButton(
                         BdIcons.Refresh,
                         tr("beyond_integration.workbench.enchant_table.refresh"),
-                        { scope.send(EnchantTableAction.Refresh) },
+                        { scope.gameThread.post { handle(context, EnchantTableAction.Refresh) } },
                         enabled = state.refreshEnabled,
                         size = 11.dp,
                     )
@@ -181,7 +184,7 @@ object EnchantTableWorkbench : StorageWorkbench<EnchantTableState, EnchantTableA
                     BdGlyphButton(
                         BdIcons.ToStorage,
                         tr("beyond_integration.workbench.enchant_table.separation"),
-                        { scope.send(EnchantTableAction.Separate) },
+                        { scope.gameThread.post { handle(context, EnchantTableAction.Separate) } },
                         size = 11.dp,
                     )
                 }
@@ -250,7 +253,7 @@ object EnchantTableWorkbench : StorageWorkbench<EnchantTableState, EnchantTableA
                                 Modifier.fillMaxWidth().height(SLOT_PITCH.dp)
                                     .hoverable(interaction)
                                     .background(if (hovered) colors[BdColors.accentSoft] else Color.Transparent)
-                                    .clickable { scope.send(EnchantTableAction.Enchant(row.slot)) },
+                                    .clickable { scope.gameThread.post { handle(context, EnchantTableAction.Enchant(row.slot)) } },
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 BdIcon(ENCHANT_RUNE_ICON, color = colors[BdColors.accentDeep])

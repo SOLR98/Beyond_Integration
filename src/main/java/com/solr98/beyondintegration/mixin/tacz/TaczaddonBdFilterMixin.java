@@ -27,22 +27,22 @@ import java.util.List;
  *
  * 未安装 taczaddon 时注入点不存在（MixinPlugin 条件过滤）。
  */
-@Mixin(targets = "com.mafuyu404.taczaddon.init.NearbyInventorySourceResolver", remap = false)
+@Mixin(targets = "com.mafuyu404.taczaddon.inventory.NearbyInventorySourceResolver", remap = false)
 public abstract class TaczaddonBdFilterMixin {
 
     @Inject(method = "resolve", at = @At("RETURN"), cancellable = true, remap = false)
     private static void beyond$filterBdSources(ServerPlayer player, BlockPos anchor,
                                                int horizontalRadius, int verticalRadius,
-                                               CallbackInfoReturnable<List<com.mafuyu404.taczaddon.init.NearbyInventorySourceResolver.Source>> cir) {
+                                               CallbackInfoReturnable<List<com.mafuyu404.taczaddon.inventory.NearbyInventorySourceResolver.Source>> cir) {
         if (!CommandConfig.blockBdContainerReader()) return;
-        List<com.mafuyu404.taczaddon.init.NearbyInventorySourceResolver.Source> sources = cir.getReturnValue();
+        List<com.mafuyu404.taczaddon.inventory.NearbyInventorySourceResolver.Source> sources = cir.getReturnValue();
         if (sources == null || sources.isEmpty()) return;
 
         ServerLevel level = player.serverLevel();
-        ArrayList<com.mafuyu404.taczaddon.init.NearbyInventorySourceResolver.Source> filtered =
+        ArrayList<com.mafuyu404.taczaddon.inventory.NearbyInventorySourceResolver.Source> filtered =
                 new ArrayList<>(sources.size());
         boolean removed = false;
-        for (com.mafuyu404.taczaddon.init.NearbyInventorySourceResolver.Source source : sources) {
+        for (com.mafuyu404.taczaddon.inventory.NearbyInventorySourceResolver.Source source : sources) {
             BlockState state = level.getBlockState(source.pos());
             ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
             if (id != null && "beyonddimensions".equals(id.getNamespace())) {
