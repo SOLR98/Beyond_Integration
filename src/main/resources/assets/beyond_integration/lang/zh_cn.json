@@ -799,8 +799,6 @@
   "message.beyond_integration.enchant_merge.need_book": "附魔合并：拆分高等级书需要普通书。",
   "message.beyond_integration.enchant_merge.missing_item": "附魔合并：网络里找不到这件装备。",
   "message.beyond_integration.enchant_merge.done": "附魔合并完成。",
-  "beyond_integration.page.component_gallery.title": "组件预览（调试）",
-  "beyond_integration.page.layout_gallery.title": "排版与布局（调试）",
   "beyond_integration.page.net_settings.title": "网络设置",
   "beyond_integration.page.net_settings.desc": "BI 加在主网络上的设置项；切换需要网络经理或所有者权限。",
   "beyond_integration.page.net_settings.not_synced": "当前界面没有可用的网络（未打开网络终端/存储界面，且主网络未同步），无法读取或修改网络设置。",

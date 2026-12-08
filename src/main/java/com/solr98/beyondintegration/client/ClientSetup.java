@@ -138,29 +138,6 @@ public class ClientSetup {
         } catch (Throwable ignored) {
             // BD 版本不含页面扩展点：不注入
         }
-        // 组件预览（调试页）：只在开发环境注册，避免发布版出现
-        if (!net.minecraftforge.fml.loading.FMLEnvironment.production) {
-            try {
-                com.wintercogs.beyonddimensions.api.ui.page.BdPages.register(
-                        new net.minecraft.resources.ResourceLocation(
-                                BeyondIntegration.MODID, "component_gallery"),
-                        com.wintercogs.beyonddimensions.common.menu.DimensionsNetMenu.class,
-                        com.solr98.beyondintegration.client.page.ComponentGalleryPage.INSTANCE,
-                        com.wintercogs.beyonddimensions.api.ui.page.BdPages.INSTANCE.last());
-            } catch (Throwable ignored) {
-                // BD 版本不含页面扩展点：不注入
-            }
-            try {
-                com.wintercogs.beyonddimensions.api.ui.page.BdPages.register(
-                        new net.minecraft.resources.ResourceLocation(
-                                BeyondIntegration.MODID, "layout_gallery"),
-                        com.wintercogs.beyonddimensions.common.menu.DimensionsNetMenu.class,
-                        com.solr98.beyondintegration.client.page.LayoutGalleryPage.INSTANCE,
-                        com.wintercogs.beyonddimensions.api.ui.page.BdPages.INSTANCE.last());
-            } catch (Throwable ignored) {
-                // BD 版本不含页面扩展点：不注入
-            }
-        }
     }
 
     /**
