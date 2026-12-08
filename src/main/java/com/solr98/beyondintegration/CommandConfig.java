@@ -213,6 +213,11 @@ public class CommandConfig
         public final ModConfigSpec.DoubleValue enchantMergeCostMultiplier;
         public final ModConfigSpec.IntValue enchantMergeCostPercentBonus;
 
+        // 存储界面工作台开关（决定是否注册进 BD 工作台列表；false = 界面上不出现该工作台）
+        public final ModConfigSpec.BooleanValue workbenchEnchantTable;
+        public final ModConfigSpec.BooleanValue workbenchApothEnchantTable;
+        public final ModConfigSpec.BooleanValue workbenchEnchantMerge;
+
         // BD modifications (tweaks applied to Beyond Dimensions)
         public final ModConfigSpec.BooleanValue xpRodTweaksEnabled;
         /** 熔炉烧网络终端：批量烧炼网络内全部可烧炼物品（默认关闭） */
@@ -515,6 +520,18 @@ public class CommandConfig
                     .defineInRange("cost_multiplier", 1.0D, 0.0D, 1000.0D);
             enchantMergeCostPercentBonus = builder.comment(ConfigCommentLang.comment("enchant_merge.cost_percent_bonus"))
                     .defineInRange("cost_percent_bonus", 0, 0, 1000);
+            builder.pop();
+
+            builder.comment(ConfigCommentLang.comment("workbench")).push("workbench");
+            workbenchEnchantTable = builder
+                    .comment(ConfigCommentLang.comment("workbench.enchant_table"))
+                    .define("enchant_table", true);
+            workbenchApothEnchantTable = builder
+                    .comment(ConfigCommentLang.comment("workbench.apoth_enchant_table"))
+                    .define("apoth_enchant_table", true);
+            workbenchEnchantMerge = builder
+                    .comment(ConfigCommentLang.comment("workbench.enchant_merge"))
+                    .define("enchant_merge", true);
             builder.pop();
 
             builder.comment(ConfigCommentLang.comment("bd_tweaks")).push("bd_tweaks");
@@ -1005,6 +1022,13 @@ public class CommandConfig
 
     /** 附魔合并工作站总开关 */
     public static boolean enchantMergeEnable() { return SERVER.enchantMergeEnable.get(); }
+
+    /** 存储界面工作台：网络附魔台（普通规则）是否注册（默认 true） */
+    public static boolean workbenchEnchantTable() { return SERVER.workbenchEnchantTable.get(); }
+    /** 存储界面工作台：神化附魔台是否注册（默认 true；仍需加载对应神化模块才会真正注册） */
+    public static boolean workbenchApothEnchantTable() { return SERVER.workbenchApothEnchantTable.get(); }
+    /** 存储界面工作台：附魔合并工作台是否注册（默认 true；合并行为本身由 enchant_merge.enable 控制） */
+    public static boolean workbenchEnchantMerge() { return SERVER.workbenchEnchantMerge.get(); }
     /** 附魔合并：拆分时是否连原附魔书载体一起消耗（false = 保留原载体，每步拆分仅需 1 本普通书；true = 原载体也消耗，每步 2 本） */
     public static boolean enchantMergeConsumeBook() { return SERVER.enchantMergeConsumeBook.get(); }
     /** 附魔合并：每次拆分高等级附魔书消耗的经验点（0 = 不消耗，默认） */
