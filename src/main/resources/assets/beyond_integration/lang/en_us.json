@@ -778,8 +778,6 @@
   "message.beyond_integration.enchant_merge.need_book": "Enchant merge: ordinary books required to split a higher book.",
   "message.beyond_integration.enchant_merge.missing_item": "Enchant merge: equipment not found in the network.",
   "message.beyond_integration.enchant_merge.done": "Enchant merge complete.",
-  "beyond_integration.page.component_gallery.title": "Component gallery (debug)",
-  "beyond_integration.page.layout_gallery.title": "Layout & spacing (debug)",
   "beyond_integration.page.net_settings.title": "Network settings",
   "beyond_integration.page.net_settings.desc": "BI settings applied to the primary network; changing them needs network manager or owner.",
   "beyond_integration.page.net_settings.not_synced": "No network available (not in a network terminal/storage screen and the primary network is not synced); network settings cannot be read or changed.",

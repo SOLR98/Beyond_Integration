@@ -136,29 +136,6 @@ public class ClientSetup {
         } catch (Throwable ignored) {
             // BD 版本不含页面扩展点：不注入
         }
-        // 组件预览（调试页）：只在开发环境注册，避免发布版出现
-        if (!!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
-            try {
-                com.wintercogs.beyonddimensions.api.ui.page.BdPages.register(
-                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
-                                BeyondIntegration.MODID, "component_gallery"),
-                        com.wintercogs.beyonddimensions.common.menu.DimensionsNetMenu.class,
-                        com.solr98.beyondintegration.client.page.ComponentGalleryPage.INSTANCE,
-                        com.wintercogs.beyonddimensions.api.ui.page.BdPages.INSTANCE.last());
-            } catch (Throwable ignored) {
-                // BD 版本不含页面扩展点：不注入
-            }
-            try {
-                com.wintercogs.beyonddimensions.api.ui.page.BdPages.register(
-                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
-                                BeyondIntegration.MODID, "layout_gallery"),
-                        com.wintercogs.beyonddimensions.common.menu.DimensionsNetMenu.class,
-                        com.solr98.beyondintegration.client.page.LayoutGalleryPage.INSTANCE,
-                        com.wintercogs.beyonddimensions.api.ui.page.BdPages.INSTANCE.last());
-            } catch (Throwable ignored) {
-                // BD 版本不含页面扩展点：不注入
-            }
-        }
         // 附魔合并（装备来自网络，服务端扫描附魔书并执行）
         // 界面已移除：待 BD 提供存储界面右栏扩展 API 后按“复刻存储界面 + 右侧扩展”重做，
         // 见 计划项目/待办/2026-10-30-附魔合并界面复刻存储界面右侧扩展.md
