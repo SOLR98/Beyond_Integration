@@ -51,6 +51,8 @@ public class ClientConfig {
         public final ForgeConfigSpec.BooleanValue ironsManaHud;
         /** JEI 集成总开关（物品角标 + 鼠标点击取物；关闭后 BI 不再介入 JEI） */
         public final ForgeConfigSpec.BooleanValue jeiIntegration;
+        /** 是否注册 BI 的调试页（组件预览）；默认开，发布前改成 false */
+        public final ForgeConfigSpec.BooleanValue debugUiPages;
 
         ClientValues(ForgeConfigSpec.Builder builder) {
             taczSmithUseNetwork = builder
@@ -92,6 +94,9 @@ public class ClientConfig {
             jeiIntegration = builder
                     .comment(ConfigCommentLang.comment("jei_integration"))
                     .define("jei_integration", true);
+            debugUiPages = builder
+                    .comment(ConfigCommentLang.comment("debug_ui_pages"))
+                    .define("debug_ui_pages", true);
         }
     }
 
@@ -196,5 +201,8 @@ public class ClientConfig {
         CLIENT.jeiIntegration.set(v);
         CLIENT_SPEC.save();
     }
+
+    /** 是否注册 BI 的调试页（组件预览） */
+    public static boolean debugUiPages() { return CLIENT.debugUiPages.get(); }
 
 }

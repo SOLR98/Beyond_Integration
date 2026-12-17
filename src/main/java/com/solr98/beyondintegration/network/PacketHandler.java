@@ -244,6 +244,41 @@ public class PacketHandler {
                 EnchantMergeStatePacket::decode,
                 EnchantMergeStatePacket::handle);
 
+        INSTANCE.registerMessage(id++, SubmitAffixLevelPacket.class,
+                SubmitAffixLevelPacket::encode,
+                SubmitAffixLevelPacket::decode,
+                SubmitAffixLevelPacket::handle);
+        INSTANCE.registerMessage(id++, SubmitAffixSetPacket.class,
+                SubmitAffixSetPacket::encode,
+                SubmitAffixSetPacket::decode,
+                SubmitAffixSetPacket::handle);
+        INSTANCE.registerMessage(id++, SubmitGemSocketPacket.class,
+                SubmitGemSocketPacket::encode,
+                SubmitGemSocketPacket::decode,
+                SubmitGemSocketPacket::handle);
+
+        // 稀有度升级（神化词缀）：装备从网络取出 → 升级 → 放回
+        INSTANCE.registerMessage(id++, SubmitRarityUpgradePacket.class,
+                SubmitRarityUpgradePacket::encode,
+                SubmitRarityUpgradePacket::decode,
+                SubmitRarityUpgradePacket::handle);
+
+        // 神化「合并」：一次取出装备 → 稀有度 + 词缀强度 + 宝石 → 放回
+        INSTANCE.registerMessage(id++, SubmitApothBatchPacket.class,
+                SubmitApothBatchPacket::encode,
+                SubmitApothBatchPacket::decode,
+                SubmitApothBatchPacket::handle);
+
+        // 稀有度掷骰种子：客户端预览与服务端结果保持一致
+        INSTANCE.registerMessage(id++, RequestRarityRollPacket.class,
+                RequestRarityRollPacket::encode,
+                RequestRarityRollPacket::decode,
+                RequestRarityRollPacket::handle);
+        INSTANCE.registerMessage(id++, RarityRollPacket.class,
+                RarityRollPacket::encode,
+                RarityRollPacket::decode,
+                RarityRollPacket::handle);
+
         INSTANCE.registerMessage(id++, XpRepairStatePacket.class,
                 XpRepairStatePacket::encode,
                 XpRepairStatePacket::decode,

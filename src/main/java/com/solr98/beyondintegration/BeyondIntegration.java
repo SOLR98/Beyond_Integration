@@ -38,10 +38,10 @@ import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.api.distmarker.Dist;
 
 /**
- * Beyond Integration 模组主类（Forge 1.20.1）。
- * 负责模组初始化：注册菜单、通用配置、事件总线监听，
- * 以及按依赖模组（tacz / superbwarfare / beyonddimensions）条件注册
- * 各功能处理器（物品黑名单、弹药箱提取、SW 弹药轮询、载具绑定、哨戒炮绑定等）。
+ * Beyond Integration 妯＄粍涓荤被锛團orge 1.20.1锛夈€?
+ * 璐熻矗妯＄粍鍒濆鍖栵細娉ㄥ唽鑿滃崟銆侀€氱敤閰嶇疆銆佷簨浠舵€荤嚎鐩戝惉锛?
+ * 浠ュ強鎸変緷璧栨ā缁勶紙tacz / superbwarfare / beyonddimensions锛夋潯浠舵敞鍐?
+ * 鍚勫姛鑳藉鐞嗗櫒锛堢墿鍝侀粦鍚嶅崟銆佸脊鑽鎻愬彇銆丼W 寮硅嵂杞銆佽浇鍏风粦瀹氥€佸摠鎴掔偖缁戝畾绛夛級銆?
  */
 // The value here should match an entry in the META-INF/mods.toml file
 @Mod(BeyondIntegration.MODID)
@@ -52,7 +52,7 @@ public class BeyondIntegration {
     // Directly reference a slf4j logger
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    /** 模组构造器：注册 mod 总线事件、菜单、Forge 事件总线与通用配置 */
+    /** 妯＄粍鏋勯€犲櫒锛氭敞鍐?mod 鎬荤嚎浜嬩欢銆佽彍鍗曘€丗orge 浜嬩欢鎬荤嚎涓庨€氱敤閰嶇疆 */
     @SuppressWarnings("removal")
     public BeyondIntegration() {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
@@ -65,16 +65,17 @@ public class BeyondIntegration {
         // Register recipe serializers (furnace terminal smelt-all)
         com.solr98.beyondintegration.init.ModRecipes.register(modEventBus);
 
-        // Register menu types（当前仅网络通道过滤界面）
+        // Register menu types锛堝綋鍓嶄粎缃戠粶閫氶亾杩囨护鐣岄潰锛?
         com.solr98.beyondintegration.init.ModMenus.register(modEventBus);
 
-        // 网络磁铁：向 BD 设置页追加“流体范围”设置项（物品范围沿用 BD 原生 RANGE）
+        // 缃戠粶纾侀搧锛氬悜 BD 璁剧疆椤佃拷鍔犫€滄祦浣撹寖鍥粹€濊缃」锛堢墿鍝佽寖鍥存部鐢?BD 鍘熺敓 RANGE锛?
         com.solr98.beyondintegration.feature.magnet.MagnetMachineSettings.register(modEventBus);
+        com.solr98.beyondintegration.feature.process.ProcessMachineSettings.register(modEventBus);
 
         // Register purified water fluids (dirty/slightly_dirty/acceptable/purified)
         com.solr98.beyondintegration.init.ModFluids.register(modEventBus);
 
-        // Goety 仪式工厂（网络灵魂源激活仪式）：仅 Goety 加载时向 goety:ritual_factory 注册
+        // Goety 浠紡宸ュ巶锛堢綉缁滅伒榄傛簮婵€娲讳华寮忥級锛氫粎 Goety 鍔犺浇鏃跺悜 goety:ritual_factory 娉ㄥ唽
         if (ModList.get().isLoaded("goety")) {
             com.solr98.beyondintegration.modules.goety.ModRitualFactories.RITUALS.register(modEventBus);
         }
@@ -89,13 +90,13 @@ public class BeyondIntegration {
 
         // Register Cloth Config screen (client-only)
 
-        // 配置文件注释统一：监听配置加载/重载缓存 COMMON 配置，加载完成后按需重写
+        // 閰嶇疆鏂囦欢娉ㄩ噴缁熶竴锛氱洃鍚厤缃姞杞?閲嶈浇缂撳瓨 COMMON 閰嶇疆锛屽姞杞藉畬鎴愬悗鎸夐渶閲嶅啓
         modEventBus.addListener(this::onModConfigLoading);
         modEventBus.addListener(this::onModConfigReloading);
         modEventBus.addListener(this::onLoadComplete);
     }
 
-    /** Goety 类是否存在（避免直接引用导致版本不匹配时 NoClassDefFoundError）。 */
+    /** Goety 绫绘槸鍚﹀瓨鍦紙閬垮厤鐩存帴寮曠敤瀵艰嚧鐗堟湰涓嶅尮閰嶆椂 NoClassDefFoundError锛夈€?*/
     private static boolean goetyClassAvailable(String name) {
         try {
             Class.forName(name, false, BeyondIntegration.class.getClassLoader());
@@ -105,68 +106,68 @@ public class BeyondIntegration {
         }
     }
 
-    /** common 阶段初始化：按依赖条件注册全部功能处理器与网络包 */
+    /** common 闃舵鍒濆鍖栵細鎸変緷璧栨潯浠舵敞鍐屽叏閮ㄥ姛鑳藉鐞嗗櫒涓庣綉缁滃寘 */
     private void commonSetup(final FMLCommonSetupEvent event) {
-        // 注册充电平台实现（能量 capability / 模组判定 / 属性判定）
+        // 娉ㄥ唽鍏呯數骞冲彴瀹炵幇锛堣兘閲?capability / 妯＄粍鍒ゅ畾 / 灞炴€у垽瀹氾級
         com.solr98.beyondintegration.core.energy.ChargePlatform.set(
                 new com.solr98.beyondintegration.core.energy.ForgeChargePlatform());
-        // 注册网络灵魂能量键（必须在任何网络存储反序列化之前，且幂等）
+        // 娉ㄥ唽缃戠粶鐏甸瓊鑳介噺閿紙蹇呴』鍦ㄤ换浣曠綉缁滃瓨鍌ㄥ弽搴忓垪鍖栦箣鍓嶏紝涓斿箓绛夛級
         com.solr98.beyondintegration.modules.goety.SoulKeyRegistration.register();
-        // 存储界面工作台：网络附魔台（神化规则）
-        // 网络附魔台（神化规则）：受 workbench.apoth_enchant_table 开关控制；且仅 Apotheosis 加载时注册
-        //（菜单逻辑引用 apoth 类，未装神化时不能加载该类）
+        // 瀛樺偍鐣岄潰宸ヤ綔鍙帮細缃戠粶闄勯瓟鍙帮紙绁炲寲瑙勫垯锛?
+        // 缃戠粶闄勯瓟鍙帮紙绁炲寲瑙勫垯锛夛細鍙?workbench.apoth_enchant_table 寮€鍏虫帶鍒讹紱涓斾粎 Apotheosis 鍔犺浇鏃舵敞鍐?
+        //锛堣彍鍗曢€昏緫寮曠敤 apoth 绫伙紝鏈绁炲寲鏃朵笉鑳藉姞杞借绫伙級
         if (CommandConfig.workbenchApothEnchantTable() && ModList.get().isLoaded("apotheosis")) {
             com.wintercogs.beyonddimensions.api.menu.workbench.StorageWorkbenchTypes.register(
                     com.solr98.beyondintegration.feature.enchant.ApothEnchantTableWidget.ID,
                     com.wintercogs.beyonddimensions.api.menu.workbench.StorageWorkbenchType.of(
                             menu -> new com.solr98.beyondintegration.feature.enchant.ApothEnchantTableWidget(menu, menu.storage)));
         }
-        // 存储界面工作台：网络附魔台（普通规则；菜单侧类型 + 客户端见 ClientSetup）
-        // 受 workbench.enchant_table 开关控制
+        // 瀛樺偍鐣岄潰宸ヤ綔鍙帮細缃戠粶闄勯瓟鍙帮紙鏅€氳鍒欙紱鑿滃崟渚х被鍨?+ 瀹㈡埛绔 ClientSetup锛?
+        // 鍙?workbench.enchant_table 寮€鍏虫帶鍒?
         if (CommandConfig.workbenchEnchantTable()) {
             com.wintercogs.beyonddimensions.api.menu.workbench.StorageWorkbenchTypes.register(
                     com.solr98.beyondintegration.feature.enchant.EnchantTableWidget.ID,
                     com.wintercogs.beyonddimensions.api.menu.workbench.StorageWorkbenchType.of(
                             menu -> new com.solr98.beyondintegration.feature.enchant.EnchantTableWidget(menu, menu.storage)));
         }
-        // 存储界面部件：附魔合并的装备槽（右侧面板 EnchantMergeSidePanel 使用）
-        // 受 workbench.enchant_merge 开关控制（合并行为本身仍由 enchant_merge.enable 控制）
+        // 瀛樺偍鐣岄潰閮ㄤ欢锛氶檮榄斿悎骞剁殑瑁呭妲斤紙鍙充晶闈㈡澘 EnchantMergeSidePanel 浣跨敤锛?
+        // 鍙?workbench.enchant_merge 寮€鍏虫帶鍒讹紙鍚堝苟琛屼负鏈韩浠嶇敱 enchant_merge.enable 鎺у埗锛?
         if (CommandConfig.workbenchEnchantMerge()) {
             com.wintercogs.beyonddimensions.api.menu.workbench.StorageWorkbenchTypes.register(
                     com.solr98.beyondintegration.feature.enchant.EnchantMergeWidget.ID,
                     com.wintercogs.beyonddimensions.api.menu.workbench.StorageWorkbenchType.of(
                             menu -> new com.solr98.beyondintegration.feature.enchant.EnchantMergeWidget(menu, menu.storage)));
         }
-        // 注册网络魔力键（Iron's Spells 联动；同样必须在任何网络存储反序列化之前，且幂等）
+        // 娉ㄥ唽缃戠粶榄斿姏閿紙Iron's Spells 鑱斿姩锛涘悓鏍峰繀椤诲湪浠讳綍缃戠粶瀛樺偍鍙嶅簭鍒楀寲涔嬪墠锛屼笖骞傜瓑锛?
         com.solr98.beyondintegration.modules.irons.ManaKeyRegistration.register();
-        // 网络独立回蓝改为 BD 网络 tick 任务（NetTickTasks）
+        // 缃戠粶鐙珛鍥炶摑鏀逛负 BD 缃戠粶 tick 浠诲姟锛圢etTickTasks锛?
         com.solr98.beyondintegration.modules.irons.ManaNetRegenTask.register();
-        // 注册网络女仆 P 点键（TLM 联动；同样必须在任何网络存储反序列化之前，且幂等）
-        // 注意：P 点功能未完成，本次发布禁用（行为入口见下方 maidPower*Handler 与 AltarPowerConsumeMixin，
-        // 已在 mixins.json 移除）；键仍注册以保证旧存档中已存在的 maid_power 数据能反序列化。
+        // 娉ㄥ唽缃戠粶濂充粏 P 鐐归敭锛圱LM 鑱斿姩锛涘悓鏍峰繀椤诲湪浠讳綍缃戠粶瀛樺偍鍙嶅簭鍒楀寲涔嬪墠锛屼笖骞傜瓑锛?
+        // 娉ㄦ剰锛歅 鐐瑰姛鑳芥湭瀹屾垚锛屾湰娆″彂甯冪鐢紙琛屼负鍏ュ彛瑙佷笅鏂?maidPower*Handler 涓?AltarPowerConsumeMixin锛?
+        // 宸插湪 mixins.json 绉婚櫎锛夛紱閿粛娉ㄥ唽浠ヤ繚璇佹棫瀛樻。涓凡瀛樺湪鐨?maid_power 鏁版嵁鑳藉弽搴忓垪鍖栥€?
         com.solr98.beyondintegration.modules.tlm.MaidPowerKeyRegistration.register();
-        // 网络魔力源：施法消耗（优先玩家、缺口网络）+ 回复沉淀（仅 irons_spellbooks 加载时注册）
+        // 缃戠粶榄斿姏婧愶細鏂芥硶娑堣€楋紙浼樺厛鐜╁銆佺己鍙ｇ綉缁滐級+ 鍥炲娌夋穩锛堜粎 irons_spellbooks 鍔犺浇鏃舵敞鍐岋級
         if (ModList.get().isLoaded("irons_spellbooks")) {
             MinecraftForge.EVENT_BUS.register(new com.solr98.beyondintegration.modules.irons.IronsManaHandler());
             MinecraftForge.EVENT_BUS.register(new com.solr98.beyondintegration.modules.irons.ManaHudSyncHandler());
                 LOGGER.info("Registered IronsManaHandler (Iron's Spells network mana source)");
         }
-        // 网络灵魂源：击杀沉淀监听（仅 Goety 加载且提供对应 API 时）
+        // 缃戠粶鐏甸瓊婧愶細鍑绘潃娌夋穩鐩戝惉锛堜粎 Goety 鍔犺浇涓旀彁渚涘搴?API 鏃讹級
         if (ModList.get().isLoaded("goety")) {
-            // Goety 版本差异保护：注册前按“类是否存在”门控，避免 EventBus 反射方法签名时
-            // 因缺失的 Goety 类抛 NoClassDefFoundError，使本模组进入 Forge broken state。
+            // Goety 鐗堟湰宸紓淇濇姢锛氭敞鍐屽墠鎸夆€滅被鏄惁瀛樺湪鈥濋棬鎺э紝閬垮厤 EventBus 鍙嶅皠鏂规硶绛惧悕鏃?
+            // 鍥犵己澶辩殑 Goety 绫绘姏 NoClassDefFoundError锛屼娇鏈ā缁勮繘鍏?Forge broken state銆?
             if (goetyClassAvailable("com.Polarice3.Goety.common.events.spell.ChangeSoulEnergyEvent$Gain")) {
                 MinecraftForge.EVENT_BUS.register(new com.solr98.beyondintegration.modules.goety.SoulGainHandler());
             } else {
                 LOGGER.warn("[BI] Goety ChangeSoulEnergyEvent$Gain not found; soul-gain sync disabled (Goety version mismatch?)");
             }
             if (goetyClassAvailable("com.Polarice3.Goety.utils.SEHelper")) {
-                // HUD：订阅主网络存储增量，仅灵魂变化时增量推送（由 SEUpdatePacketMixin 把网络魂并入原版条）
+                // HUD锛氳闃呬富缃戠粶瀛樺偍澧為噺锛屼粎鐏甸瓊鍙樺寲鏃跺閲忔帹閫侊紙鐢?SEUpdatePacketMixin 鎶婄綉缁滈瓊骞跺叆鍘熺増鏉★級
                 MinecraftForge.EVENT_BUS.register(new com.solr98.beyondintegration.modules.goety.SoulHudSyncHandler());
             } else {
                 LOGGER.warn("[BI] Goety SEHelper not found; soul HUD sync disabled (Goety version mismatch?)");
             }
-            // 灵魂源激活仪式的收尾动画调度（动画结束后才正式激活）
+            // 鐏甸瓊婧愭縺娲讳华寮忕殑鏀跺熬鍔ㄧ敾璋冨害锛堝姩鐢荤粨鏉熷悗鎵嶆寮忔縺娲伙級
             MinecraftForge.EVENT_BUS.addListener(com.solr98.beyondintegration.modules.goety.SoulRitualAnimation::onServerTick);
         }
         registerItemBlacklistHandler();
@@ -175,17 +176,17 @@ public class BeyondIntegration {
         registerAmmoBoxExtractHandler();
         registerSuperbAmmoInsertHandler();
         registerSwAmmoPollingService();
-        // 通用装备位充电与网络药水护符改为 BD 网络 tick 任务（NetTickTasks）
+        // 閫氱敤瑁呭浣嶅厖鐢典笌缃戠粶鑽按鎶ょ鏀逛负 BD 缃戠粶 tick 浠诲姟锛圢etTickTasks锛?
         com.solr98.beyondintegration.modules.sw.EnergyChargeTask.register();
         com.solr98.beyondintegration.modules.apoth.PotionCharmTask.register();
-        // 网络药水护符缓存清理（网络销毁 / 服务器停止）
+        // 缃戠粶鑽按鎶ょ缂撳瓨娓呯悊锛堢綉缁滈攢姣?/ 鏈嶅姟鍣ㄥ仠姝級
         MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.server.ServerStoppingEvent stopEvent) ->
                 com.solr98.beyondintegration.modules.apoth.NetworkPotionCharmHandler.clearCaches());
         MinecraftForge.EVENT_BUS.addListener(
                 (com.wintercogs.beyonddimensions.api.event.dimensionnet.DimensionsNetEvent.Destroyed destroyedEvent) ->
                         com.solr98.beyondintegration.modules.apoth.NetworkPotionCharmHandler
                                 .onNetDestroyed(destroyedEvent.getDestroyedId()));
-        // 终端绑定统一分发：方块=左键（哨戒炮等）、实体=右键（sbw 载具等）
+        // 缁堢缁戝畾缁熶竴鍒嗗彂锛氭柟鍧?宸﹂敭锛堝摠鎴掔偖绛夛級銆佸疄浣?鍙抽敭锛坰bw 杞藉叿绛夛級
         com.solr98.beyondintegration.feature.terminal.TerminalBindingHub.registerBlock(
                 new com.solr98.beyondintegration.modules.sentry.SentryBindTarget());
         if (ModList.get().isLoaded("superbwarfare")) {
@@ -194,7 +195,7 @@ public class BeyondIntegration {
         }
         MinecraftForge.EVENT_BUS.register(new com.solr98.beyondintegration.feature.totem.AutoTotemHandler());
         MinecraftForge.EVENT_BUS.register(new com.solr98.beyondintegration.feature.totem.TotemBurstTicker());
-        // setHealth 复活实现（事件版 + Mixin 版）：配置关闭时不注册处理器（类不加载，零事件开销）
+        // setHealth 澶嶆椿瀹炵幇锛堜簨浠剁増 + Mixin 鐗堬級锛氶厤缃叧闂椂涓嶆敞鍐屽鐞嗗櫒锛堢被涓嶅姞杞斤紝闆朵簨浠跺紑閿€锛?
         if (CommandConfig.reviveEventEnabled() || CommandConfig.reviveMixinEnabled()) {
             MinecraftForge.EVENT_BUS.register(new com.solr98.beyondintegration.feature.revive.ReviveFingerprintHandler());
             LOGGER.info("Registered ReviveFingerprintHandler");
@@ -207,18 +208,18 @@ public class BeyondIntegration {
             MinecraftForge.EVENT_BUS.register(new com.solr98.beyondintegration.modules.tlm.MaidAutoTotemHandler());
             MinecraftForge.EVENT_BUS.register(new com.solr98.beyondintegration.modules.tlm.MaidEnergyChargeHandler());
             MinecraftForge.EVENT_BUS.register(new com.solr98.beyondintegration.modules.tlm.MaidPotionCharmHandler());
-            // 女仆 P 点：拾取入网 + 玩家 P 点网络回填
-            // 功能未完成，本次发布禁用（祭坛消耗扣网络见 AltarPowerConsumeMixin，已从 mixins.json 移除）
+            // 濂充粏 P 鐐癸細鎷惧彇鍏ョ綉 + 鐜╁ P 鐐圭綉缁滃洖濉?
+            // 鍔熻兘鏈畬鎴愶紝鏈鍙戝竷绂佺敤锛堢キ鍧涙秷鑰楁墸缃戠粶瑙?AltarPowerConsumeMixin锛屽凡浠?mixins.json 绉婚櫎锛?
             // MinecraftForge.EVENT_BUS.register(new com.solr98.beyondintegration.modules.tlm.MaidPowerPickupHandler());
             // MinecraftForge.EVENT_BUS.register(new com.solr98.beyondintegration.modules.tlm.MaidPowerRefillHandler());
             LOGGER.info("Registered MaidAutoTotemHandler");
         }
         com.solr98.beyondintegration.network.PacketHandler.register();
 
-        // 打开 BD 菜单时补一次 dataSlot 全量推送。
-        // vanilla 的 ServerPlayer.initMenu 只挂监听器/同步器，不调 sendAllDataToRemote()；
-        // 而 synchronizeDataSlotToRemote 只推「相对 remoteDataSlots（初始全 0）发生变化」的值，
-        // 所以界面的初始自定义数据（附魔台属性/上限等）在打开时到不了客户端。
+        // 鎵撳紑 BD 鑿滃崟鏃惰ˉ涓€娆?dataSlot 鍏ㄩ噺鎺ㄩ€併€?
+        // vanilla 鐨?ServerPlayer.initMenu 鍙寕鐩戝惉鍣?鍚屾鍣紝涓嶈皟 sendAllDataToRemote()锛?
+        // 鑰?synchronizeDataSlotToRemote 鍙帹銆岀浉瀵?remoteDataSlots锛堝垵濮嬪叏 0锛夊彂鐢熷彉鍖栥€嶇殑鍊硷紝
+        // 鎵€浠ョ晫闈㈢殑鍒濆鑷畾涔夋暟鎹紙闄勯瓟鍙板睘鎬?涓婇檺绛夛級鍦ㄦ墦寮€鏃跺埌涓嶄簡瀹㈡埛绔€?
         MinecraftForge.EVENT_BUS.addListener(
                 (net.minecraftforge.event.entity.player.PlayerContainerEvent.Open e) -> {
                     if (e.getContainer() instanceof com.wintercogs.beyonddimensions.common.menu.BDBaseMenu) {
@@ -229,20 +230,20 @@ public class BeyondIntegration {
         registerSubscriptionHubCleanup();
     }
 
-    /** 缓存的 COMMON 配置对象（供加载完成后统一注释使用）。 */
+    /** 缂撳瓨鐨?COMMON 閰嶇疆瀵硅薄锛堜緵鍔犺浇瀹屾垚鍚庣粺涓€娉ㄩ噴浣跨敤锛夈€?*/
     private net.minecraftforge.fml.config.ModConfig commonConfig;
-    /** 缓存的 CLIENT 配置对象（供加载完成后统一注释使用）。 */
+    /** 缂撳瓨鐨?CLIENT 閰嶇疆瀵硅薄锛堜緵鍔犺浇瀹屾垚鍚庣粺涓€娉ㄩ噴浣跨敤锛夈€?*/
     private net.minecraftforge.fml.config.ModConfig clientConfig;
 
-    /** 配置加载时记录 COMMON/CLIENT 配置实例。 */
+    /** 閰嶇疆鍔犺浇鏃惰褰?COMMON/CLIENT 閰嶇疆瀹炰緥銆?*/
     private void onModConfigLoading(net.minecraftforge.fml.event.config.ModConfigEvent.Loading event) {
         trackConfig(event.getConfig());
     }
 
-    /** 配置重载时记录 COMMON/CLIENT 配置实例。 */
+    /** 閰嶇疆閲嶈浇鏃惰褰?COMMON/CLIENT 閰嶇疆瀹炰緥銆?*/
     private void onModConfigReloading(net.minecraftforge.fml.event.config.ModConfigEvent.Reloading event) {
         trackConfig(event.getConfig());
-        // 主网络同步配置变更：向在线玩家重推配置，并重置会话基线下一 tick 按新范围全量重推
+        // 涓荤綉缁滃悓姝ラ厤缃彉鏇达細鍚戝湪绾跨帺瀹堕噸鎺ㄩ厤缃紝骞堕噸缃細璇濆熀绾夸笅涓€ tick 鎸夋柊鑼冨洿鍏ㄩ噺閲嶆帹
         if (MODID.equals(event.getConfig().getModId())) {
             var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
             if (server != null) {
@@ -250,7 +251,7 @@ public class BeyondIntegration {
                 com.solr98.beyondintegration.network.PrimaryNetSyncManager.onConfigChanged();
             }
         }
-        // 灵魂改用 RI 键：配置重载时迁移旧数据（所有 BD 网络，服务端线程执行，幂等）
+        // 鐏甸瓊鏀圭敤 RI 閿細閰嶇疆閲嶈浇鏃惰縼绉绘棫鏁版嵁锛堟墍鏈?BD 缃戠粶锛屾湇鍔＄绾跨▼鎵ц锛屽箓绛夛級
         if (MODID.equals(event.getConfig().getModId())
                 && event.getConfig().getType() == net.minecraftforge.fml.config.ModConfig.Type.COMMON
                 && com.solr98.beyondintegration.CommandConfig.soulUseRiKey()) {
@@ -262,7 +263,7 @@ public class BeyondIntegration {
         }
     }
 
-    /** 服务器启动后：若灵魂已配置为 RI 键，执行一次幂等迁移；魔力旧键也在此迁移。 */
+    /** 鏈嶅姟鍣ㄥ惎鍔ㄥ悗锛氳嫢鐏甸瓊宸查厤缃负 RI 閿紝鎵ц涓€娆″箓绛夎縼绉伙紱榄斿姏鏃ч敭涔熷湪姝よ縼绉汇€?*/
     @net.minecraftforge.eventbus.api.SubscribeEvent
     public void onServerStarted(net.minecraftforge.event.server.ServerStartedEvent event) {
         com.solr98.beyondintegration.modules.irons.ManaNetRegenTask.setServer(event.getServer());
@@ -270,9 +271,9 @@ public class BeyondIntegration {
         com.solr98.beyondintegration.modules.apoth.PotionCharmTask.setServer(event.getServer());
         com.solr98.beyondintegration.modules.goety.SoulKeyMigration.migrateIfEnabled(event.getServer());
         com.solr98.beyondintegration.modules.irons.ManaKeyMigration.migrate(event.getServer());
-        // SW 旧版虚拟弹药 → 散装弹药物品（存档已加载、BD 网络可读写时执行一次）
+        // SW 鏃х増铏氭嫙寮硅嵂 鈫?鏁ｈ寮硅嵂鐗╁搧锛堝瓨妗ｅ凡鍔犺浇銆丅D 缃戠粶鍙鍐欐椂鎵ц涓€娆★級
         com.solr98.beyondintegration.modules.sw.SwAmmoMigration.migrate(event.getServer());
-        // 存量水表示归一：带纯度的原版水 → BI 4 档流体（幂等）
+        // 瀛橀噺姘磋〃绀哄綊涓€锛氬甫绾害鐨勫師鐗堟按 鈫?BI 4 妗ｆ祦浣擄紙骞傜瓑锛?
         com.solr98.beyondintegration.modules.thirst.WaterPurityMigration.migrate(event.getServer());
     }
 
@@ -287,17 +288,17 @@ public class BeyondIntegration {
         }
     }
 
-    /** 模组加载完成后：COMMON/CLIENT 配置注释语言与 command_language 不一致时重写（值保持不变）。 */
+    /** 妯＄粍鍔犺浇瀹屾垚鍚庯細COMMON/CLIENT 閰嶇疆娉ㄩ噴璇█涓?command_language 涓嶄竴鑷存椂閲嶅啓锛堝€间繚鎸佷笉鍙橈級銆?*/
     private void onLoadComplete(net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent event) {
-        // RI 缺席时补注册灵魂兜底键（同 RI ID），保证已迁移数据可反序列化
+        // RI 缂哄腑鏃惰ˉ娉ㄥ唽鐏甸瓊鍏滃簳閿紙鍚?RI ID锛夛紝淇濊瘉宸茶縼绉绘暟鎹彲鍙嶅簭鍒楀寲
         com.solr98.beyondintegration.modules.goety.SoulKeyRegistration.ensureRiKeyFallback();
         com.solr98.beyondintegration.core.config.ConfigCommentLang.saveIfLanguageChanged(this.commonConfig);
         com.solr98.beyondintegration.core.config.ConfigCommentLang.saveIfLanguageChanged(this.clientConfig);
-        // BD 能力暴露包装：网络通道白名单过滤（BD 0.8 统一走 CapabilityHelper.USHandlerMap）
+        // BD 鑳藉姏鏆撮湶鍖呰锛氱綉缁滈€氶亾鐧藉悕鍗曡繃婊わ紙BD 0.8 缁熶竴璧?CapabilityHelper.USHandlerMap锛?
         com.solr98.beyondintegration.handler.NetPathwayCapabilityWrapper.install();
     }
 
-    /** 注册统一订阅中心的全局清理（网络销毁 / 服务器停止时批量退订全部 BD 订阅） */
+    /** 娉ㄥ唽缁熶竴璁㈤槄涓績鐨勫叏灞€娓呯悊锛堢綉缁滈攢姣?/ 鏈嶅姟鍣ㄥ仠姝㈡椂鎵归噺閫€璁㈠叏閮?BD 璁㈤槄锛?*/
     private void registerSubscriptionHubCleanup() {
         MinecraftForge.EVENT_BUS.addListener(
             (net.minecraftforge.event.server.ServerStoppingEvent event) -> {
@@ -307,13 +308,13 @@ public class BeyondIntegration {
                 com.solr98.beyondintegration.modules.apoth.PotionCharmTask.setServer(null);
             }
         );
-        // 服务器停止时显式落盘 beyond_integration_attachments.dat（NetworkAmmoData 持久化）
+        // 鏈嶅姟鍣ㄥ仠姝㈡椂鏄惧紡钀界洏 beyond_integration_attachments.dat锛圢etworkAmmoData 鎸佷箙鍖栵級
         MinecraftForge.EVENT_BUS.addListener(
             (net.minecraftforge.event.server.ServerStoppingEvent event) -> {
                 com.solr98.beyondintegration.handler.NetworkDataStore.saveNow();
             }
         );
-        // 服务器停止：清空主网络同步会话与限流状态
+        // 鏈嶅姟鍣ㄥ仠姝細娓呯┖涓荤綉缁滃悓姝ヤ細璇濅笌闄愭祦鐘舵€?
         MinecraftForge.EVENT_BUS.addListener(
             (net.minecraftforge.event.server.ServerStoppingEvent event) ->
                 com.solr98.beyondintegration.network.PrimaryNetSyncManager.clear()
@@ -321,11 +322,11 @@ public class BeyondIntegration {
         MinecraftForge.EVENT_BUS.addListener(
             (com.wintercogs.beyonddimensions.api.event.dimensionnet.DimensionsNetEvent.Destroyed event) -> {
                 com.solr98.beyondintegration.core.subscribe.BdSubscriptionHub.onNetDestroyed(event.getDestroyedId());
-                // 仪式结构方块网络清单缓存：网络销毁后失效
+                // 浠紡缁撴瀯鏂瑰潡缃戠粶娓呭崟缂撳瓨锛氱綉缁滈攢姣佸悗澶辨晥
                 com.solr98.beyondintegration.handler.RitualNetworkStructure.clear(event.getDestroyedId());
             }
         );
-        // 服务器停止：清空仪式结构方块的网络清单缓存
+        // 鏈嶅姟鍣ㄥ仠姝細娓呯┖浠紡缁撴瀯鏂瑰潡鐨勭綉缁滄竻鍗曠紦瀛?
         MinecraftForge.EVENT_BUS.addListener(
             (net.minecraftforge.event.server.ServerStoppingEvent event) ->
                 com.solr98.beyondintegration.handler.RitualNetworkStructure.clear()
@@ -333,35 +334,35 @@ public class BeyondIntegration {
         LOGGER.info("Registered BdSubscriptionHub cleanup");
     }
 
-    /** 注册附魔分离插入拦截器（多附魔书/附魔物品进网络时自动分离） */
+    /** 娉ㄥ唽闄勯瓟鍒嗙鎻掑叆鎷︽埅鍣紙澶氶檮榄斾功/闄勯瓟鐗╁搧杩涚綉缁滄椂鑷姩鍒嗙锛?*/
     private void registerEnchantmentBookSeparator() {
         com.solr98.beyondintegration.feature.enchant.EnchantmentBookSeparatorHandler.register();
         LOGGER.info("Registered EnchantmentBookSeparatorHandler");
     }
 
-    /** 注册桶入网自动分离拦截器（含流体的桶拆为"流体 + 空容器"分别入网） */
+    /** 娉ㄥ唽妗跺叆缃戣嚜鍔ㄥ垎绂绘嫤鎴櫒锛堝惈娴佷綋鐨勬《鎷嗕负"娴佷綋 + 绌哄鍣?鍒嗗埆鍏ョ綉锛?*/
     private void registerBucketSeparator() {
         com.solr98.beyondintegration.handler.BucketSeparatorHandler.register();
         LOGGER.info("Registered BucketSeparatorHandler");
     }
 
-    /** 注册物品黑名单插入拦截器 */
+    /** 娉ㄥ唽鐗╁搧榛戝悕鍗曟彃鍏ユ嫤鎴櫒 */
     private void registerItemBlacklistHandler() {
         com.solr98.beyondintegration.feature.blacklist.ItemBlacklistHandler.register();
         LOGGER.info("Registered ItemBlacklistHandler");
     }
 
-    /** 注册 TACZ 弹药箱/弹药库方块自动提取拦截器（仅在 tacz 加载时） */
+    /** 娉ㄥ唽 TACZ 寮硅嵂绠?寮硅嵂搴撴柟鍧楄嚜鍔ㄦ彁鍙栨嫤鎴櫒锛堜粎鍦?tacz 鍔犺浇鏃讹級 */
     private void registerAmmoBoxExtractHandler() {
         if (ModList.get().isLoaded("tacz")) {
             com.solr98.beyondintegration.modules.tacz.AmmoBoxExtractHandler.register();
-            // 1.2.0 弹药库方块：入网时拆解内部弹药，空格入库
+            // 1.2.0 寮硅嵂搴撴柟鍧楋細鍏ョ綉鏃舵媶瑙ｅ唴閮ㄥ脊鑽紝绌烘牸鍏ュ簱
             com.solr98.beyondintegration.modules.tacz.AmmoStorageExtractHandler.register();
             LOGGER.info("Registered AmmoBoxExtractHandler");
         }
     }
 
-    /** 注册 SW 弹药插入拦截器（仅在 superbwarfare 加载时） */
+    /** 娉ㄥ唽 SW 寮硅嵂鎻掑叆鎷︽埅鍣紙浠呭湪 superbwarfare 鍔犺浇鏃讹級 */
     private void registerSuperbAmmoInsertHandler() {
         if (ModList.get().isLoaded("superbwarfare")) {
             com.solr98.beyondintegration.modules.sw.SuperbAmmoInsertHandler.register();
@@ -370,8 +371,8 @@ public class BeyondIntegration {
     }
 
     /**
-     * 注册 SW 虚拟弹药轮询服务：每间隔推送差异，并在
-     * 服务器停止 / 网络销毁时清理弹药追踪数据。
+     * 娉ㄥ唽 SW 铏氭嫙寮硅嵂杞鏈嶅姟锛氭瘡闂撮殧鎺ㄩ€佸樊寮傦紝骞跺湪
+     * 鏈嶅姟鍣ㄥ仠姝?/ 缃戠粶閿€姣佹椂娓呯悊寮硅嵂杩借釜鏁版嵁銆?
      */
     private void registerSwAmmoPollingService() {
         if (ModList.get().isLoaded("superbwarfare")) {
@@ -399,8 +400,8 @@ public class BeyondIntegration {
     }
 
     /**
-     * 注册 TACZ 弹药追踪服务：周期性扫描网络弹药并推送，
-     * 并在服务器停止 / 网络销毁 / 玩家登出时清理对应追踪数据。
+     * 娉ㄥ唽 TACZ 寮硅嵂杩借釜鏈嶅姟锛氬懆鏈熸€ф壂鎻忕綉缁滃脊鑽苟鎺ㄩ€侊紝
+     * 骞跺湪鏈嶅姟鍣ㄥ仠姝?/ 缃戠粶閿€姣?/ 鐜╁鐧诲嚭鏃舵竻鐞嗗搴旇拷韪暟鎹€?
      */
     private void registerTaczTrackerDrain() {
         if (ModList.get().isLoaded("tacz")) {
@@ -436,7 +437,7 @@ public class BeyondIntegration {
         }
     }
 
-    /** 主世界加载时初始化网络弹药持久化数据（先兼容迁移旧存档，再按统一键名加载） */
+    /** 涓讳笘鐣屽姞杞芥椂鍒濆鍖栫綉缁滃脊鑽寔涔呭寲鏁版嵁锛堝厛鍏煎杩佺Щ鏃у瓨妗ｏ紝鍐嶆寜缁熶竴閿悕鍔犺浇锛?*/
     @SubscribeEvent
     public void onWorldLoad(LevelEvent.Load event) {
         if (event.getLevel() instanceof ServerLevel serverLevel && serverLevel.dimension() == ServerLevel.OVERWORLD) {
@@ -445,7 +446,7 @@ public class BeyondIntegration {
         }
     }
 
-    /** 主世界保存时标记网络弹药数据为待保存 */
+    /** 涓讳笘鐣屼繚瀛樻椂鏍囪缃戠粶寮硅嵂鏁版嵁涓哄緟淇濆瓨 */
     @SubscribeEvent
     public void onWorldSave(LevelEvent.Save event) {
         if (event.getLevel() instanceof ServerLevel serverLevel && serverLevel.dimension() == ServerLevel.OVERWORLD) {

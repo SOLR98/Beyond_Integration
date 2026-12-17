@@ -41,7 +41,10 @@ public final class BDNetworkCommands {
                 .then(NetworkOpenCommand.registerOpenAny())
                 .then(EnchantSeparateCommand.register())
                 // 网络容量命令（单键上限 / 槽位上限）
-                .then(NetworkCapacityCommand.register());
+                .then(NetworkCapacityCommand.register())
+                .then(RarityUpgradeCommand.register())
+                .then(IronsUpgradeCommand.register())
+                .then(GemBatchCommand.register());
         // 联动模块命令：按 modId 门控后挂到 /bdtools 下（如 /bdtools tacz ...、/bdtools apoth ...）
         for (com.solr98.beyondintegration.command.ModuleCommand module : ModuleCommands.all()) {
             if (!net.minecraftforge.fml.ModList.get().isLoaded(module.modId())) continue;

@@ -52,6 +52,15 @@ public class MixinPlugin implements IMixinConfigPlugin {
                 }
                 return true;
             }
+            // 悬赏联动：早期阶段 ModList 还没就绪，这里必须按“类资源是否存在”判定，
+            // 否则会无条件返回 true 并被 Mixin 缓存，导致 betterbounty 在场时又把
+            // Bountiful 那层入口注入一遍（运行期守卫虽能兜住，但日志/开销都多余）。
+            if (targetClassName.startsWith("io.ejekta.bountiful.")) {
+                return !classResourcePresent("com/ybm/betterbounty/BountyLogic.class");
+            }
+            if (targetClassName.startsWith("com.ybm.betterbounty.")) {
+                return classResourcePresent("com/ybm/betterbounty/BountyLogic.class");
+            }
             return true;
         }
         // EmiLink 与本模组争夺同一批 EMI / BD-EMI 交互钩子（网络槽提取、Space 批量转移、
@@ -135,6 +144,16 @@ public class MixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains("FeederThirst")) {
             // 网络喂食器口渴补水集成：Thirst 或 Legendary Survival Overhaul 任一加载时应用
             return modList.isLoaded("thirst") || modList.isLoaded("legendarysurvivaloverhaul");
+        }
+        // Bountiful（悬赏板）联动：仅在该 mod 加载时应用；未装时目标类不存在，提前跳过。
+        // 若 betterbounty 也在，Bountiful 那层入口让位给它（两者注入同一个 tryCashIn 入口，
+        // 同时接管会互相取消），BD 取材改由 bounty.BetterBountyNetworkMixin 接进它的取材链路。
+        if (targetClassName.startsWith("io.ejekta.bountiful.")) {
+            return modList.isLoaded("bountiful") && !modList.isLoaded("betterbounty");
+        }
+        // betterbounty（更好的悬赏令）联动：仅在它加载时应用（目标类是它的内部实现）
+        if (targetClassName.startsWith("com.ybm.betterbounty.")) {
+            return modList.isLoaded("betterbounty");
         }
         return true;
     }

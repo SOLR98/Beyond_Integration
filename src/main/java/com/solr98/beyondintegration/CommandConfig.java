@@ -155,6 +155,25 @@ public class CommandConfig
         public final ForgeConfigSpec.BooleanValue ENCHANTMENT_SEPARATION_DEBUG;
         /** 附魔分离：单附魔书同类同级自动合并（两本 L 级 → 一本 L+1 级，铁砧费用转点数，默认关闭） */
         public final ForgeConfigSpec.BooleanValue ENCHANTMENT_SEPARATION_MERGE_SAME_LEVEL;
+        /** 吸入处理：拆耀魂兑率（每 N 点耀魂产 1 个耀魂物品）。 */
+        public final ForgeConfigSpec.IntValue ABSORB_PROCESS_PROUDSOUL_RATIO;
+        /** 吸入处理：拆耀魂后余数是否保留在本体。 */
+        public final ForgeConfigSpec.BooleanValue ABSORB_PROCESS_PROUDSOUL_KEEP_REMAINDER;
+        /** 稀有度升级：新增词缀策略（DISABLED/RANDOM/SELECT）。 */
+        public final ForgeConfigSpec.EnumValue<com.solr98.beyondintegration.feature.enchant.merge.AffixAddMode> ABSORB_MERGE_AFFIX_ADD_MODE;
+        /** 稀有度升级：词缀数量上限。 */
+        public final ForgeConfigSpec.IntValue ABSORB_MERGE_AFFIX_ADD_MAX;
+        /** 稀有度升级：升一档消耗的目标稀有度材料数。 */
+        public final ForgeConfigSpec.IntValue ABSORB_MERGE_RARITY_UPGRADE_MATERIALS;
+        /** 稀有度升级：每新增一条词缀消耗的当前稀有度材料数。 */
+        public final ForgeConfigSpec.IntValue ABSORB_MERGE_AFFIX_ADD_MATERIALS;
+        /** 稀有度升级：是否额外要求强化符（sigil_of_enhancement）。 */
+        public final ForgeConfigSpec.BooleanValue ABSORB_MERGE_REQUIRE_SIGIL;
+        /** 神化词缀等级升级：每次消耗的强化符数量。 */
+        public final ForgeConfigSpec.IntValue ABSORB_MERGE_AFFIX_LEVEL_COST_SIGILS;
+        /** 稀有度升级前是否先把旧词缀拆解回收成材料。 */
+        public final ForgeConfigSpec.BooleanValue ABSORB_MERGE_SALVAGE_ON_RARITY;
+        public final ForgeConfigSpec.BooleanValue ABSORB_MERGE_UNSOCKET_SIGIL;
         public final ForgeConfigSpec.IntValue ENCHANTMENT_SEPARATION_BASE_COST;
         public final ForgeConfigSpec.IntValue ENCHANTMENT_SEPARATION_LEVEL_MULTIPLIER;
         public final ForgeConfigSpec.DoubleValue DEFAULT_ENCHANTMENT_MULTIPLIER;
@@ -433,6 +452,42 @@ public class CommandConfig
                     .comment(ConfigCommentLang.comment("enchantment_separation.merge_same_level"))
                     .define("merge_same_level", false);
 
+            builder.pop();
+
+            builder.comment(ConfigCommentLang.comment("absorb_process")).push("absorb_process");
+            ABSORB_PROCESS_PROUDSOUL_RATIO = builder
+                    .comment(ConfigCommentLang.comment("absorb_process.proudsoul_ratio"))
+                    .defineInRange("proudsoul_ratio", 10, 1, 10000);
+            ABSORB_PROCESS_PROUDSOUL_KEEP_REMAINDER = builder
+                    .comment(ConfigCommentLang.comment("absorb_process.proudsoul_keep_remainder"))
+                    .define("proudsoul_keep_remainder", true);
+            builder.pop();
+
+            builder.comment(ConfigCommentLang.comment("absorb_merge")).push("absorb_merge");
+            ABSORB_MERGE_AFFIX_ADD_MODE = builder
+                    .comment(ConfigCommentLang.comment("absorb_merge.affix_add_mode"))
+                    .defineEnum("affix_add_mode", com.solr98.beyondintegration.feature.enchant.merge.AffixAddMode.SELECT);
+            ABSORB_MERGE_AFFIX_ADD_MAX = builder
+                    .comment(ConfigCommentLang.comment("absorb_merge.affix_add_max"))
+                    .defineInRange("affix_add_max", 6, 1, 32);
+            ABSORB_MERGE_RARITY_UPGRADE_MATERIALS = builder
+                    .comment(ConfigCommentLang.comment("absorb_merge.rarity_upgrade_materials"))
+                    .defineInRange("rarity_upgrade_materials", 4, 0, 64);
+            ABSORB_MERGE_AFFIX_ADD_MATERIALS = builder
+                    .comment(ConfigCommentLang.comment("absorb_merge.affix_add_materials"))
+                    .defineInRange("affix_add_materials", 2, 0, 64);
+            ABSORB_MERGE_REQUIRE_SIGIL = builder
+                    .comment(ConfigCommentLang.comment("absorb_merge.require_sigil"))
+                    .define("require_sigil", true);
+            ABSORB_MERGE_AFFIX_LEVEL_COST_SIGILS = builder
+                    .comment(ConfigCommentLang.comment("absorb_merge.affix_level_cost_sigils"))
+                    .defineInRange("affix_level_cost_sigils", 2, 0, 64);
+            ABSORB_MERGE_SALVAGE_ON_RARITY = builder
+                    .comment(ConfigCommentLang.comment("absorb_merge.salvage_on_rarity"))
+                    .define("salvage_on_rarity", true);
+            ABSORB_MERGE_UNSOCKET_SIGIL = builder
+                    .comment(ConfigCommentLang.comment("absorb_merge.unsocket_sigil"))
+                    .define("unsocket_sigil", false);
             builder.pop();
 
             builder.comment(ConfigCommentLang.comment("enchant_table")).push("enchant_table");
@@ -976,6 +1031,21 @@ public class CommandConfig
     public static boolean enchantmentSeparationDebug() { return SERVER.ENCHANTMENT_SEPARATION_DEBUG.get(); }
     /** 附魔分离：单附魔书同类同级自动合并（默认关闭） */
     public static boolean enchantmentSeparationMergeSameLevel() { return SERVER.ENCHANTMENT_SEPARATION_MERGE_SAME_LEVEL.get(); }
+    /** 吸入处理：拆耀魂兑率（每 N 点耀魂 → 1 个耀魂物品）。 */
+    public static int absorbProcessProudsoulRatio() { return SERVER.ABSORB_PROCESS_PROUDSOUL_RATIO.get(); }
+    public static boolean absorbProcessProudsoulKeepRemainder() { return SERVER.ABSORB_PROCESS_PROUDSOUL_KEEP_REMAINDER.get(); }
+    /** 稀有度升级：新增词缀策略。 */
+    public static com.solr98.beyondintegration.feature.enchant.merge.AffixAddMode absorbMergeAffixAddMode() { return SERVER.ABSORB_MERGE_AFFIX_ADD_MODE.get(); }
+    public static int absorbMergeAffixAddMax() { return SERVER.ABSORB_MERGE_AFFIX_ADD_MAX.get(); }
+    public static int absorbMergeRarityUpgradeMaterials() { return SERVER.ABSORB_MERGE_RARITY_UPGRADE_MATERIALS.get(); }
+    public static int absorbMergeAffixAddMaterials() { return SERVER.ABSORB_MERGE_AFFIX_ADD_MATERIALS.get(); }
+    public static boolean absorbMergeRequireSigil() { return SERVER.ABSORB_MERGE_REQUIRE_SIGIL.get(); }
+    /** 神化词缀等级升级：每次消耗的强化符数量。 */
+    public static int absorbMergeAffixLevelCostSigils() { return SERVER.ABSORB_MERGE_AFFIX_LEVEL_COST_SIGILS.get(); }
+    /** 稀有度升级前是否先回收旧词缀材料。 */
+    public static boolean absorbMergeSalvageOnRarity() { return SERVER.ABSORB_MERGE_SALVAGE_ON_RARITY.get(); }
+    /** 稀有度变化导致镶孔减少时，摘除超出部分宝石是否消耗摘除符石。 */
+    public static boolean absorbMergeUnsocketSigil() { return SERVER.ABSORB_MERGE_UNSOCKET_SIGIL.get(); }
     public static int enchantmentSeparationBaseCost() { return SERVER.ENCHANTMENT_SEPARATION_BASE_COST.get(); }
     public static int enchantmentSeparationLevelMultiplier() { return SERVER.ENCHANTMENT_SEPARATION_LEVEL_MULTIPLIER.get(); }
     public static double defaultEnchantmentMultiplier() { return SERVER.DEFAULT_ENCHANTMENT_MULTIPLIER.get(); }

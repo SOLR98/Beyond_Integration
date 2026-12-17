@@ -56,14 +56,17 @@ public class ClientSetup {
             com.wintercogs.beyonddimensions.api.ui.storage.StorageWorkbenches.register(
                     com.solr98.beyondintegration.feature.enchant.EnchantTableWidget.ID,
                     com.solr98.beyondintegration.client.page.EnchantTableWorkbench.INSTANCE);
-            // 存储界面右侧扩展面板：附魔合并（BD 0.8.11 的 StorageSidePanel；入口在 EnchantMergePage）
-            com.wintercogs.beyonddimensions.api.ui.storage.StorageSidePanels.register(
-                    com.solr98.beyondintegration.client.page.EnchantMergeSidePanel.ID,
-                    com.solr98.beyondintegration.client.page.EnchantMergeSidePanel.INSTANCE);
-            // 附魔合并部件在下拉框里的占位界面（装备槽由 EnchantMergeWidget 提供）
-            com.wintercogs.beyonddimensions.api.ui.storage.StorageWorkbenches.register(
-                    com.solr98.beyondintegration.feature.enchant.EnchantMergeWidget.ID,
-                    com.solr98.beyondintegration.client.page.EnchantMergeWorkbenchUi.INSTANCE);
+            // 附魔合并模块属于神化：面板与占位界面都引用 apoth 类，未装 Apotheosis 时不能注册
+            if (ModList.get().isLoaded("apotheosis")) {
+                // 存储界面右侧扩展面板：附魔合并（BD 0.8.11 的 StorageSidePanel；入口在 EnchantMergePage）
+                com.wintercogs.beyonddimensions.api.ui.storage.StorageSidePanels.register(
+                        com.solr98.beyondintegration.client.page.EnchantMergeSidePanel.ID,
+                        com.solr98.beyondintegration.client.page.EnchantMergeSidePanel.INSTANCE);
+                // 附魔合并部件在下拉框里的占位界面（装备槽由 EnchantMergeWidget 提供）
+                com.wintercogs.beyonddimensions.api.ui.storage.StorageWorkbenches.register(
+                        com.solr98.beyondintegration.feature.enchant.EnchantMergeWidget.ID,
+                        com.solr98.beyondintegration.client.page.EnchantMergeWorkbenchUi.INSTANCE);
+            }
             // 网络通道过滤界面（BD 0.8.3 未提供，BI 自带）
             net.minecraft.client.gui.screens.MenuScreens.register(
                     com.solr98.beyondintegration.init.ModMenus.NET_PATHWAY_FILTER.get(),
@@ -137,6 +140,19 @@ public class ClientSetup {
                     com.wintercogs.beyonddimensions.api.ui.page.BdPages.INSTANCE.last());
         } catch (Throwable ignored) {
             // BD 版本不含页面扩展点：不注入
+        }
+        // 组件预览（调试页）：客户端配置 debug_ui_pages 控制（默认开），发布前关掉
+        try {
+            if (com.solr98.beyondintegration.ClientConfig.debugUiPages()) {
+                com.wintercogs.beyonddimensions.api.ui.page.BdPages.register(
+                        new net.minecraft.resources.ResourceLocation(
+                                BeyondIntegration.MODID, "component_gallery"),
+                        com.wintercogs.beyonddimensions.common.menu.DimensionsNetMenu.class,
+                        com.solr98.beyondintegration.client.page.ComponentGalleryPage.INSTANCE,
+                        com.wintercogs.beyonddimensions.api.ui.page.BdPages.INSTANCE.last());
+            }
+        } catch (Throwable ignored) {
+            // BD 版本不含页面扩展点，或客户端配置尚未加载：不注入
         }
     }
 

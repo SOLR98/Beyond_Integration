@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 
 /**
  * 客户端快捷键管理。
- * <p>当前仅保留 HUD 位置可视化调整（工作站打开快捷键随自绘工作台界面一并移除，
+ * <p>目前只有 HUD 位置可视化调整（工作站打开快捷键随自绘工作台界面一并移除，
  * 待 BD 0.8 工作台页面重做后再接回）。
  */
 public final class BDKeyBindings {

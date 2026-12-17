@@ -12,8 +12,26 @@ public final class EnchantMergeClientState {
 
     private static volatile List<EnchantMergeService.Candidate> candidates = List.of();
     private static volatile long xp = 0L;
+    /** 服务端下发的稀有度掷骰种子；{@code token == -1} 表示还没有。 */
+    private static volatile long rollSeed = 0L;
+    private static volatile int rollSeedOrdinal = -1;
 
     private EnchantMergeClientState() {
+    }
+
+    /** 服务端下发种子（S2C {@code RarityRollPacket}）。 */
+    public static void setRollSeed(long seed, int rarityOrdinal) {
+        rollSeed = seed;
+        rollSeedOrdinal = rarityOrdinal;
+    }
+
+    /** 当前可用的种子；与目标档位不匹配时返回 {@code null}。 */
+    public static Long rollSeed(int rarityOrdinal) {
+        return rollSeedOrdinal == rarityOrdinal ? rollSeed : null;
+    }
+
+    public static void clearRollSeed() {
+        rollSeedOrdinal = -1;
     }
 
     public static void set(List<EnchantMergeService.Candidate> list, long networkXp) {
@@ -32,5 +50,6 @@ public final class EnchantMergeClientState {
     public static void reset() {
         candidates = List.of();
         xp = 0L;
+        rollSeedOrdinal = -1;
     }
 }

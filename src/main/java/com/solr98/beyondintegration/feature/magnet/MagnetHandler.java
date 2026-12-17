@@ -1,5 +1,9 @@
 package com.solr98.beyondintegration.feature.magnet;
 
+import com.solr98.beyondintegration.feature.process.ItemProcessor;
+import com.solr98.beyondintegration.feature.process.ProcessContext;
+import com.solr98.beyondintegration.feature.process.ProcessFlags;
+import com.wintercogs.beyonddimensions.api.dimensionnet.DimensionsNet;
 import com.wintercogs.beyonddimensions.api.dimensionnet.UnifiedStorage;
 import com.wintercogs.beyonddimensions.api.machine.MachineItem;
 import com.wintercogs.beyonddimensions.api.machine.MachineSettings;
@@ -45,7 +49,11 @@ import net.minecraftforge.items.wrapper.PlayerMainInvWrapper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * 网络磁铁（{@code net_magnet_item}）的 BI 版实现：复制 BD 0.8 {@code NetMagnetItem.workContent}
@@ -96,20 +104,53 @@ public final class MagnetHandler {
                 Math.min(NetMagnetItem.capacity, slots.size()));
 
         AABB area = getSearchArea(radius, holder.getOnPos());
-        UnifiedStorage storage = NetedItem.getNet(stack).getUnifiedStorage();
+        DimensionsNet net = NetedItem.getNet(stack);
+        UnifiedStorage storage = net.getUnifiedStorage();
 
         if (hopperItemMode == HopperItemMode.ALLOW) {
             PickupTarget target = ms.get(BDMachineSettings.PICKUP_TARGET.get());
             Player player = holder instanceof Player p ? p : null;
+            // ① 先按过滤收集为批次；例外物品不参与处理，直接按原逻辑互换去向
+            List<ItemStack> batch = new ArrayList<>();
+            Map<ItemStack, ItemEntity> entityByStack = new IdentityHashMap<>();
             for (ItemEntity itemEntity : refreshItemEntityCache(hopperNBTMode, level, area)) {
                 if (itemEntity == null || itemEntity.isRemoved()) {
                     continue;
                 }
                 ItemStackKey itemKey = new ItemStackKey(itemEntity.getItem());
-                if (filterMode.passes(filterSlots, itemKey, fuzzy)) {
-                    // 例外物品：网络与背包去向互换
-                    boolean exception = FilterMode.WHITE.passes(exceptionSlots, itemKey, fuzzy);
-                    pickUp(itemEntity, storage, player, exception ? target.opposite() : target);
+                if (!filterMode.passes(filterSlots, itemKey, fuzzy)) {
+                    continue;
+                }
+                boolean exception = FilterMode.WHITE.passes(exceptionSlots, itemKey, fuzzy);
+                if (exception) {
+                    pickUp(itemEntity, storage, player, target.opposite());
+                    continue;
+                }
+                batch.add(itemEntity.getItem());
+                entityByStack.put(itemEntity.getItem(), itemEntity);
+            }
+            if (!batch.isEmpty()) {
+                // ② 整批处理：命中的物品消耗掉，未命中的按原逻辑入网/入背包
+                ProcessContext ctx = new ProcessContext(level, net, holder, holder.getOnPos());
+                int processMask = ProcessFlags.maskOf(ms);
+                Set<ItemStack> leftovers = Collections.newSetFromMap(new IdentityHashMap<>());
+                boolean processed = ItemProcessor.runBatch(batch, ctx, processMask, leftover -> {
+                    leftovers.add(leftover);
+                    ItemEntity ie = entityByStack.get(leftover);
+                    if (ie != null && !ie.isRemoved()) {
+                        pickUp(ie, storage, player, target);
+                    }
+                });
+                if (processed) {
+                    for (ItemStack in : batch) {
+                        if (leftovers.contains(in)) {
+                            continue;
+                        }
+                        ItemEntity ie = entityByStack.get(in);
+                        if (ie != null && !ie.isRemoved()) {
+                            ie.discard();
+                        }
+                    }
                 }
             }
         }

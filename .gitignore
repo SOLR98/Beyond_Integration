@@ -41,3 +41,8 @@ hs_err_pid*
 replay_pid*
 runclient-*
 src.zip
+
+# 运行目录（本地 mods / run-data）
+mods/
+run-data/
+

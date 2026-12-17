@@ -14,14 +14,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 在网络磁铁的 BD 设置页里，用 BI 的两项可自定义数值设置替换 BD 原生的 6 档 {@code RANGE}：
+ * 鍦ㄧ綉缁滅閾佺殑 BD 璁剧疆椤甸噷锛岀敤 BI 鐨勪袱椤瑰彲鑷畾涔夋暟鍊艰缃浛鎹?BD 鍘熺敓鐨?6 妗?{@code RANGE}锛?
  * <ul>
- *     <li>{@code 范围}（半径，格，{-1}=整区块）</li>
- *     <li>{@code 频率}（每次工作间隔 tick）</li>
+ *     <li>{@code 鑼冨洿}锛堝崐寰勶紝鏍硷紝{-1}=鏁村尯鍧楋級</li>
+ *     <li>{@code 棰戠巼}锛堟瘡娆″伐浣滈棿闅?tick锛?/li>
  * </ul>
- * 在 {@code MachineType.settings()} 返回前，若该类型是网络磁铁，则把 {@code RANGE} 项替换为上述两项。
- * <p>BD 的 {@code MachineType.entries} 构建后不可变，故在 {@code settings()} 返回值上做替换，
- * 使 Compose 设置页按同样的数据驱动方式渲染出数值控件。
+ * 鍦?{@code MachineType.settings()} 杩斿洖鍓嶏紝鑻ヨ绫诲瀷鏄綉缁滅閾侊紝鍒欐妸 {@code RANGE} 椤规浛鎹负涓婅堪涓ら」銆?
+ * <p>BD 鐨?{@code MachineType.entries} 鏋勫缓鍚庝笉鍙彉锛屾晠鍦?{@code settings()} 杩斿洖鍊间笂鍋氭浛鎹紝
+ * 浣?Compose 璁剧疆椤垫寜鍚屾牱鐨勬暟鎹┍鍔ㄦ柟寮忔覆鏌撳嚭鏁板€兼帶浠躲€?
  */
 @Pseudo
 @Mixin(value = MachineType.class, remap = false)
@@ -47,7 +47,7 @@ public abstract class MachineTypeSettingsMixin {
         if (rangeIdx < 0) {
             return;
         }
-        // 已替换过则跳过（settings() 可能被多次调用）
+        // 宸叉浛鎹㈣繃鍒欒烦杩囷紙settings() 鍙兘琚娆¤皟鐢級
         for (MachineType.Entry<?> e : orig) {
             if (e.setting() == MagnetMachineSettings.RANGE.get()) {
                 return;
@@ -60,6 +60,15 @@ public abstract class MachineTypeSettingsMixin {
         }
         builder.setting(MagnetMachineSettings.RANGE);
         builder.setting(MagnetMachineSettings.INTERVAL);
+        // 吸入处理开关：0.8 线没有自建菜单，直接挂到 BD 设置页（值存在 machine_settings 里）
+        builder.setting(com.solr98.beyondintegration.feature.process.ProcessMachineSettings.ENABLED);
+        builder.setting(com.solr98.beyondintegration.feature.process.ProcessMachineSettings.PROCESS_ON);
+        builder.setting(com.solr98.beyondintegration.feature.process.ProcessMachineSettings.ENCHANT_SPLIT);
+        builder.setting(com.solr98.beyondintegration.feature.process.ProcessMachineSettings.APOTH_GEM);
+        builder.setting(com.solr98.beyondintegration.feature.process.ProcessMachineSettings.APOTH_RECOVER);
+        if (net.minecraftforge.fml.ModList.get().isLoaded("slashblade")) {
+            builder.setting(com.solr98.beyondintegration.feature.process.ProcessMachineSettings.PROUDSOUL);
+        }
         List<MachineType.Entry<?>> additions = builder.build().settings();
 
         List<MachineType.Entry<?>> next = new ArrayList<>();

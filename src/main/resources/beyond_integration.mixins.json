@@ -57,7 +57,10 @@
     "irons.MagicManagerManaMixin",
     "irons.MagicDataManaMixin",
     "irons.MagicManagerContinuousManaMixin",
-    "BdBucketFillPurityMixin"
+    "BdBucketFillPurityMixin",
+    "bounty.BountyDataCashInMixin",
+    "bounty.BountyDataAccessor",
+    "bounty.BetterBountyNetworkMixin"
   ],
   "client": [
     "goety.SoulEnergyGuiMixin",
